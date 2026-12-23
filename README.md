@@ -7,14 +7,15 @@ tracks its progress.
 
 ## Start a Project
 
-This starter is being developed from a repository scaffold. Follow the
+The starter is under development. To initialize a project from it, follow the
 [repository-initialization runbook](docs/runbooks/initialize-repository.md)
-to set its identity and reporting contacts, assign owners, and verify the
-repository. The initialization process will be adapted for projects created
-from this starter as the application baseline is developed. For a GitHub project,
+to set the project's identity and reporting contacts, assign owners, and verify
+the repository. The initialization process will be extended as the application
+baseline is developed. For a GitHub project,
 follow the [GitHub configuration runbook](docs/runbooks/configure-github.md) to
-activate and verify repository controls. Plan the project's next work in the
-[roadmap](docs/roadmap/README.md), starting with Milestone 1.
+activate and verify repository controls. The
+[roadmap](docs/roadmap/README.md) tracks the application baseline and its adoption
+journey.
 
 ## Explore the Repository
 
