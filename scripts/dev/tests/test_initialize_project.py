@@ -194,6 +194,7 @@ class ProjectInitializationTests(unittest.TestCase):
     self.assertTrue((self.root / 'docs/runbooks/initialize-repository.md').exists())
     self.helper('finish', '--apply')
     self.assertFalse((self.root / 'docs/runbooks/initialize-repository.md').exists())
+    self.assertFalse((self.root / 'docs/architecture/starter-verification.md').exists())
     self.assertFalse((self.root / 'scripts/dev/initialize-project.py').exists())
     self.assertTrue((self.root / 'docs/roadmap/milestone-1-application-baseline.md').exists())
     roadmap = (self.root / 'docs/roadmap/README.md').read_text()

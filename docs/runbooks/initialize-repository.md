@@ -186,8 +186,9 @@ follow the [roadmap](../roadmap/README.md) for their status.
     active CODEOWNERS mapping retains the starter owner, also add
     `--retain-starter-owner` to both commands. Review the exact updates and
     removals, then repeat with `--apply`. This removes
-    the one-time runbook and helper, its tests, and the detailed Milestone 1
-    planning pages. It updates incoming links and creates completed Milestone 0
+    the one-time runbook and helper, its tests, the starter-only verification
+    record, and the detailed Milestone 1 planning pages. It updates incoming
+    links and creates completed Milestone 0
     and Milestone 1 records. The starter retains these files for future adopters.
     The helper checks that the copied milestones and phases are complete;
     their work is already done in the starter. Make project changes before or after

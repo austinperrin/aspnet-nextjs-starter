@@ -20,6 +20,7 @@ URL_FILES = {'.github/ISSUE_TEMPLATE/config.yml': 1}
 MILESTONE_DIR = 'docs/roadmap/milestone-1-aspnet-nextjs-starter'
 BASELINE = 'docs/roadmap/milestone-1-application-baseline.md'
 REMOVALS = (
+  'docs/architecture/starter-verification.md',
   f'{MILESTONE_DIR}/README.md',
   *(f'{MILESTONE_DIR}/phase-{name}.md' for name in (
     '1-starter-identity', '2-stack-decisions', '3-backend',
@@ -244,6 +245,9 @@ def finish_plan(setup_date, retain_source_contact=False, retain_starter_owner=Fa
     foundation_name: PROJECT_FOUNDATION,
     BASELINE: PROJECT_BASELINE,
   }
+  name = 'docs/architecture/README.md'
+  row = "| [Starter repository verification](starter-verification.md) | This repository's settings, hosted checks, and remaining verification cases |\n"
+  plan[name] = replace_count(name, row, '', 1)
   name = 'docs/runbooks/README.md'
   row = '| [Initialize a project repository](initialize-repository.md) | Initialize a project from the starter |\n'
   plan[name] = replace_count(name, row, '', 1)
@@ -276,7 +280,7 @@ def finish_plan(setup_date, retain_source_contact=False, retain_starter_owner=Fa
       if name in plan and plan[name] is None:
         continue
       content = plan[name] if name in plan else path.read_text(encoding='utf-8')
-      if ('initialize-repository.md' in content or
+      if ('initialize-repository.md' in content or 'starter-verification.md' in content or
           'milestone-1-aspnet-nextjs-starter/' in content or SOURCE_URL in content):
         raise ValueError(f'A starter-specific reference remains in {name}.')
   return plan

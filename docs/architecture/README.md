@@ -9,6 +9,7 @@ This index describes implemented repository tooling and its boundaries.
 | Document | Scope |
 | :--- | :--- |
 | [Repository settings and verification](repository-settings.md) | Required checks, review and merge controls, and live verification evidence |
+| [Starter repository verification](starter-verification.md) | This repository's settings, hosted checks, and remaining verification cases |
 | [Local repository checks](repository-checks.md) | Commands, coverage, and limits for built-in checks |
 | [External checks and installation](external-checks.md) | Pinned tools, installation, and scan coverage |
 | [CI workflows and enforcement](ci-cd.md) | Hosted workflow behavior and enforcement status |

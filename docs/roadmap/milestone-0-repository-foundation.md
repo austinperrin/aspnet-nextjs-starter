@@ -34,10 +34,9 @@ no bypass actors. Revisit approval requirements when an independent reviewer is
 available. The [GitHub configuration runbook](../runbooks/configure-github.md)
 describes live verification; workflow files alone do not activate settings.
 
-The setup PR remains in progress. Confirmation of reporting contacts, form links,
-invalid-title behavior, CODEOWNERS review requests, fork behavior, and scheduled
-scanner activation remain to be verified or recorded there. Completion of the
-repository baseline does not assert that those repository-specific checks passed.
+The setup PR remains in progress. The [verification record](../architecture/starter-verification.md)
+captures observed settings, check results, and remaining cases. Completion of the
+repository baseline does not assert that all repository-specific checks passed.
 
 The [decision log](../adr/README.md) records accepted and open choices for
 Milestone 1.
