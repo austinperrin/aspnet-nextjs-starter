@@ -37,13 +37,15 @@ Run setup again in each new clone that should use these hooks.
 
 The [initialization runbook](../docs/runbooks/initialize-repository.md) owns the
 setup order. `initialize-project.py configure` previews the issue chooser URL and
-reporting-contact replacements; `finish` previews a project-owned Milestone 0
-record and removal of one-time files. Each stage requires `--apply` to write
-changes. The helper checks the destination GitHub remote, refuses modified
-removal candidates, and checks documentation after applying changes. It leaves
-the root README, review owners, ADR outcomes, and live repository settings for
-the maintainer to resolve. To keep the monitored scaffold reporting address, pass
-`--retain-source-contact` to both `configure` and `finish`.
+reporting-contact replacements; `owners` selects the review owner. `finish` previews
+completed Milestone 0 and 1 dates, a concise Milestone 1 record, and removal of
+one-time files. Each stage requires `--apply` to write changes. The helper checks
+the destination GitHub remote, refuses modified removal candidates, and checks
+documentation after applying changes. `finish` checks that both milestones and
+the starter's phases have completed status and actual end dates. The helper
+leaves the root README, ADR outcomes, and live repository settings for the
+maintainer to resolve. To keep the monitored starter reporting address or owner,
+pass `--retain-source-contact` or `--retain-starter-owner` to `finish` as applicable.
 
 ## ADR Generation
 

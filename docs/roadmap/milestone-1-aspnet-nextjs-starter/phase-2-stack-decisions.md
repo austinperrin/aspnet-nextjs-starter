@@ -1,0 +1,79 @@
+# Phase 2: Record Stack Decisions
+
+[Docs](../../README.md) > [Roadmap](../README.md) > [Milestone 1](README.md) > Phase 2
+
+## Goal and Prerequisites
+
+**Goal:** Approve the application and operational choices needed to build this starter.
+
+**Prerequisites:** [Phase 1](phase-1-starter-identity.md) reviews the starter
+identity, adoption path, and milestone requirements. Follow the
+[ADR standard](../../standards/architecture-decisions.md) and
+[dependency standard](../../standards/dependencies.md).
+
+## Development Checklist
+
+### Requirements and application architecture
+
+- [ ] Review the milestone's user, administrator, security, operations, and
+  adoption requirements; map each to a phase and verification task.
+- [ ] Identify missing or conflicting requirements and resolve them before selecting implementations.
+- [ ] Review supported .NET, ASP.NET Core, Node.js, Next.js, React, and TypeScript versions
+  and support windows; document selected versions and update policy.
+- [ ] Decide the service layout, frontend rendering boundaries, and independent deployment boundaries.
+- [ ] Decide PostgreSQL access, schema migration, local setup, and test database strategy.
+- [ ] Decide package managers, dependency resolution files, update coverage, and license review.
+- [ ] Decide browser-to-API routing, origin, session, and request-forgery protection boundaries.
+
+### Identity, authorization, and operations
+
+- [ ] Draft a Proposed application-baseline ADR covering supported runtimes,
+  service boundaries, PostgreSQL, dependencies, browser-to-API access, and local setup.
+- [ ] Draft a Proposed identity and authorization ADR covering the account model,
+  account states, role and permission model, attribute policy, and management boundaries.
+- [ ] Draft a Proposed account-security ADR covering password policy, sessions,
+  reauthentication, MFA, recovery, audit, and the baseline targets in Phase 4.
+- [ ] Draft a Proposed authentication-implementation ADR covering package and
+  route ownership, shared limits, trusted proxies, factor storage, and recovery.
+- [ ] Decide the account model and initial migration needed to provide the account
+  identifiers and administrator bootstrap specified in Phase 3.
+- [ ] Specify account states, role assignments, permission grants, and the attribute-policy example.
+- [ ] Specify registration, verification, account claim, sign-in, sign-out, and recovery contracts.
+- [ ] Specify session lifetime, revocation, reauthentication, lockouts, and request limits.
+- [ ] Specify MFA requirements, authenticator enrollment, passkeys, recovery, and audit events.
+- [ ] Specify administrator delegation, grant boundaries, self-lockout, and last-administrator safeguards.
+- [ ] Review [ADR-0002](../../adr/0002-secret-management.md); record and approve secret-delivery
+  requirements and the selected approach before implementing one.
+- [ ] Decide test mail delivery, production mail integration boundary, and local test isolation.
+- [ ] Record choices left to adopters, including product roles, tenancy, external identity,
+  hosting, production infrastructure, and release versioning.
+- [ ] Record decisions and consequences in ADRs, update their index, and obtain approval.
+- [ ] Review the account and security baseline targets with the decision owner;
+  document and approve any deviation before changing dependent phase requirements.
+- [ ] Review each later phase against the accepted decisions and break down any unresolved task
+  before marking its prerequisites complete.
+
+## Review Checklist
+
+- [ ] Run applicable checks and review the results.
+- [ ] Confirm documentation and decisions match the delivered work.
+- [ ] Review the phase outcome against its goal and prerequisites.
+
+## Exit Criteria
+
+- [ ] Required decisions are approved and unresolved adopter choices are explicit.
+- [ ] The application, identity, account-security, and authentication ADRs are
+  registered and accepted, and ADR-0002 has an approved outcome before the
+  implementation that depends on each decision begins.
+- [ ] Link evidence that the result was reviewed and delivered.
+
+## Progress and Evidence
+
+See the [roadmap schedule](../README.md#schedule) for status and dates. Record
+reviewed changes, blockers, and verification evidence here as work proceeds.
+
+## Related Documents
+
+- [Milestone 1](README.md) - Outcome and phase order.
+- [Roadmap index](../README.md) - Schedule and ownership.
+- [Decision log](../../adr/README.md) - Approved and open choices.

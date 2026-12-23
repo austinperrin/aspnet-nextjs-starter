@@ -28,7 +28,8 @@ and verification appropriate to that provider.
 - [ ] Enable the reviewed workflows under the repository and organization Actions
   policies. Keep token permissions minimal and allow only the actions needed by
   the approved implementation.
-- [ ] Run the [repository suite and external-check jobs](ci-cd.md#core-ci-workflow)
+- [ ] Run the repository job and the
+  [tool and security job](ci-cd.md#core-ci-workflow)
   on a representative PR. Inspect each job, tool version, test result, expected
   real-tool integration coverage, and checkout-cleanliness step for that commit.
 - [ ] Verify contribution behavior from a fork without providing project secrets
@@ -50,8 +51,8 @@ restriction. Keep this list aligned when job names or runner labels change.
 
 | Check name | Workflow | Purpose |
 | :--- | :--- | :--- |
-| `Repository checks (ubuntu-24.04)` | [Repository Checks](../../.github/workflows/repo-lint.yml) | Core checks and regression tests on Linux |
-| `External checks (Linux)` | [Repository Checks](../../.github/workflows/repo-lint.yml) | Pinned tools, real-tool fixtures, and external checks |
+| `Repository checks` | [Repository Checks](../../.github/workflows/repo-lint.yml) | Core checks and regression tests on Linux |
+| `Tool and security checks` | [Repository Checks](../../.github/workflows/repo-lint.yml) | Pinned tools, real-tool fixtures, and external checks |
 | `Validate Conventional Commit PR title` | [Pull Request Title](../../.github/workflows/pr-title.yml) | Conventional PR title validation |
 
 - [ ] Make the verified PR checks required for the protected default branch.

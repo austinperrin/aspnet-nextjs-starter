@@ -24,15 +24,16 @@ secrets or a privileged `pull_request_target` checkout. It does not publish,
 deploy, modify repository settings, or upload artifacts. A final step rejects
 tracked changes or ordinary untracked files left by the suite.
 
-The core suite relies on runner-provided Bash, Git, and Python and checks its
+`Repository checks` relies on runner-provided Bash, Git, and Python and checks its
 prerequisites. Optional real-tool integration tests run only when the exact pinned
 version is available; mismatched runner tools cause explicit skips rather than
-making the core suite depend on ambient versions. The external-check job installs the required versions and reruns the suite so
-those integration tests execute with the pinned tools.
+making the core suite depend on ambient versions. The tool and security job
+installs the required versions and reruns the suite so those integration tests
+execute with the pinned tools.
 
-### External-Check Job
+### Tool and Security Check Job
 
-`External checks (Linux)` uses `ubuntu-24.04` with the same read-only token and a
+`Tool and security checks` uses `ubuntu-24.04` with the same read-only token and a
 15-minute timeout. It checks out full history, installs the pinned executables into
 `RUNNER_TEMP`, prepares the Google cache, reruns the core suite with the real tools,
 and invokes all four external check wrappers. The final checkout-cleanliness step
@@ -40,7 +41,7 @@ permits ignored tool caches while rejecting ordinary source changes.
 
 Full history supports the documented Gitleaks scan scope. This job does not upload
 scan reports, publish packages, or require project secrets. It is defined for the
-same events as the core matrix. Separate scheduled scanning and PR-title
+same events as the repository job. Separate scheduled scanning and PR-title
 workflows are described below. Verify execution in each target repository.
 
 ### Checkout Dependency Evaluation
@@ -102,7 +103,7 @@ and [script-injection guidance](https://docs.github.com/en/actions/reference/sec
 ## Scheduled Credential Scanning
 
 The [Scheduled Credential Scan workflow](../../.github/workflows/security.yml)
-uses the same verified installer and Gitleaks wrapper as the external-check job.
+uses the same verified installer and Gitleaks wrapper as the tool and security job.
 It runs weekly on Monday at 04:23 UTC and supports manual dispatch. It installs
 only Gitleaks, checks out full history without persisting credentials, and uses
 `contents: read` permissions with a ten-minute timeout. No project secrets or
@@ -117,7 +118,7 @@ live run and its checkout commit before claiming operational coverage.
 
 `Scheduled credential scan` is a maintenance check, not a pull request check;
 do not add it to required PR status checks. Main pushes and PRs already receive
-credential scanning through `External checks (Linux)`. Handling findings follows
+credential scanning through `Tool and security checks`. Handling findings follows
 the [security policy](../../SECURITY.md); scheduled scanning does not rotate or
 revoke credentials.
 
@@ -134,7 +135,8 @@ Neither document configures live GitHub settings by itself.
 The [release helper](../../scripts/ops/verify-release.sh) runs the local suite and
 verifies Git tag syntax and availability, a clean `main` checkout, live origin state, and
 the latest `Repository Checks` push run for the exact commit. It requires both
-named repository and external jobs to have succeeded, rejecting missing, skipped,
+`Repository checks` and `Tool and security checks` jobs to have succeeded,
+rejecting missing, skipped,
 failed, or ambiguous job results. A previous success cannot mask a newer pending
 or failed run. It queries the workflow by `repo-lint.yml`, not a display-name guess.
 
