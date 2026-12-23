@@ -14,8 +14,9 @@ On 2026-12-23, the repository was public, used `main` as its default branch, and
 was not yet enabled as a GitHub template. The active
 [Main branch review and checks ruleset](https://github.com/austinperrin/aspnet-nextjs-starter/rules/30343326)
 targeted `main` with no bypass actors. It required pull requests, resolved review
-conversations, an up-to-date branch, and the three GitHub Actions checks listed in
-the [settings checklist](repository-settings.md#required-pull-request-checks).
+conversations, an up-to-date branch, and these GitHub Actions checks: `Repository
+checks (ubuntu-24.04)`, `External checks (Linux)`, and `Validate Conventional
+Commit PR title`.
 It blocked branch deletion and force pushes and allowed squash merges only.
 
 The required approval count was zero for the sole maintainer; required CODEOWNERS
@@ -36,6 +37,13 @@ were enabled. These observations do not verify every enforcement scenario.
 | Reporting and template paths | The maintainer confirmed that the listed address is monitored for both security and conduct reports. The issue and PR template files and their linked policy and contribution files exist on the initialization branch. |
 
 ## Remaining Verification
+
+The proposed check names in the
+[settings checklist](repository-settings.md#required-pull-request-checks) differ
+from the names observed in the current ruleset. After the renamed checks run
+successfully on the PR, update the ruleset to require the new names and verify
+the saved rule before merging. Keep both existing checks required until the new
+checks are observed; do not remove checks to make a PR mergeable.
 
 Verify issue-form and pull-request-template rendering and links in GitHub after
 the initialization changes reach the default branch. Verify scheduled scanner

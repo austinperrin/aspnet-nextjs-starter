@@ -8,8 +8,8 @@ from urllib.parse import urlsplit
 
 
 REQUIRED_JOBS = {
-  'Repository checks (ubuntu-24.04)',
-  'External checks (Linux)',
+  'Repository checks',
+  'Tool and security checks',
 }
 
 

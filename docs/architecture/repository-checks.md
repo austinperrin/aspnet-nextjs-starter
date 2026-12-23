@@ -15,7 +15,7 @@ regression tests also use Git. Run the local suite from the repository root:
 ```
 
 The suite checks executable shell entry points and Bash syntax, runs the four
-repository checks, and then runs the developer and repository regression tests.
+repository checks, and then runs the developer, CI, and operations regression tests.
 It stops at the first failed command. It does not run setup, cleanup, external
 linters, or change hook activation or Git settings. Source verification does not
 repair files; regression fixtures and Git configuration changes stay in temporary

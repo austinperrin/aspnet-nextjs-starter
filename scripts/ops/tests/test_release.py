@@ -3,6 +3,8 @@ import copy
 import json
 import os
 from pathlib import Path
+import re
+import runpy
 import shutil
 import subprocess
 import tempfile
@@ -10,7 +12,15 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[3]
-JOBS = ['Repository checks (ubuntu-24.04)', 'External checks (Linux)']
+JOBS = ['Repository checks', 'Tool and security checks']
+
+
+class ReleaseJobNamesTests(unittest.TestCase):
+  def test_required_jobs_match_workflow_names(self):
+    workflow = (ROOT / '.github/workflows/repo-lint.yml').read_text()
+    workflow_jobs = set(re.findall(r'^    name: (.+)$', workflow, re.MULTILINE))
+    release_jobs = runpy.run_path(str(ROOT / 'scripts/ops/release_checks.py'))['REQUIRED_JOBS']
+    self.assertEqual(workflow_jobs, release_jobs)
 
 
 class ReleaseTests(unittest.TestCase):

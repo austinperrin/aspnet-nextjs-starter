@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   repository:
-    name: Repository checks (ubuntu-24.04)
+    name: Repository checks
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     defaults:
@@ -28,7 +28,7 @@ jobs:
         run: test -z "$(git status --porcelain --untracked-files=all)"
 
   external:
-    name: External checks (Linux)
+    name: Tool and security checks
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     defaults:
