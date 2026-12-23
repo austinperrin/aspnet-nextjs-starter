@@ -25,21 +25,11 @@ establishes the application baseline on it.
 
 ## Verification and Handoff
 
-Repository checks and workflow files are present. The local suite and hosted
-repository checks passed for the initial identity changes in
-[draft PR #1](https://github.com/austinperrin/aspnet-nextjs-starter/pull/1).
-The repository is public, uses `main`, and is not yet marked as a GitHub template.
-Its active main ruleset requires three observed checks and zero approvals, with
-no bypass actors. Revisit approval requirements when an independent reviewer is
-available. The [GitHub configuration runbook](../runbooks/configure-github.md)
-describes live verification; workflow files alone do not activate settings.
-
-The setup PR remains in progress. The [verification record](../architecture/starter-verification.md)
-captures observed settings, check results, and remaining cases. Completion of the
-repository baseline does not assert that all repository-specific checks passed.
-
-The [decision log](../adr/README.md) records accepted and open choices for
-Milestone 1.
+Repository checks and workflow files are present. Verify hosted results and live
+GitHub controls for this repository through the
+[GitHub configuration runbook](../runbooks/configure-github.md); workflow files
+alone do not activate settings. The [decision log](../adr/README.md) records
+accepted and open choices for Milestone 1.
 
 ## Related Documents
 

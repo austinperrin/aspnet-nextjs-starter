@@ -57,11 +57,11 @@ establishes the application baseline on it.
 
 ## Verification and Handoff
 
-The project setup pull request records local and hosted checks, reporting
-contacts, and repository settings. Follow the
-[GitHub configuration runbook](../runbooks/configure-github.md) when settings
-or ownership change. Workflow files alone do not activate settings. Review open
-choices in the [decision log](../adr/README.md).
+Record local and hosted checks, reporting contacts, and repository settings in
+the project setup pull request. Follow the
+[GitHub configuration runbook](../runbooks/configure-github.md) to verify settings
+and when settings or ownership change. Workflow files alone do not activate
+settings. Review open choices in the [decision log](../adr/README.md).
 
 ## Related Documents
 

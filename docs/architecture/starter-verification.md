@@ -29,21 +29,21 @@ were enabled. These observations do not verify every enforcement scenario.
 
 | Area | Evidence |
 | :--- | :--- |
-| Repository checks | On [PR #1](https://github.com/austinperrin/aspnet-nextjs-starter/pull/1), the [repository check](https://github.com/austinperrin/aspnet-nextjs-starter/actions/runs/51439943636/job/158954363431) passed for commit `bc9d34d`. |
-| External checks | The [external check](https://github.com/austinperrin/aspnet-nextjs-starter/actions/runs/51439943636/job/158954363085) failed on Vale spelling for a domain term. The vocabulary update is pending review and a hosted rerun. |
+| Repository and external checks | The [repository and external checks](https://github.com/austinperrin/aspnet-nextjs-starter/actions/runs/51445937705) passed for commit `6e7f2e4` on [PR #1](https://github.com/austinperrin/aspnet-nextjs-starter/pull/1). The earlier [external check](https://github.com/austinperrin/aspnet-nextjs-starter/actions/runs/51439943636/job/158954363085) failed on Vale spelling; the reviewed vocabulary update resolved it. |
 | PR-title validation | A temporary [invalid title failed](https://github.com/austinperrin/aspnet-nextjs-starter/actions/runs/51440146826); restoring the original title [passed](https://github.com/austinperrin/aspnet-nextjs-starter/actions/runs/51440191263). |
 | Credential scan | A [manual run on main](https://github.com/austinperrin/aspnet-nextjs-starter/actions/runs/51440048661) passed at `6f45a3f`. This does not verify scheduled execution. |
 | Local checks | The local repository suite passed before the vocabulary update; five optional external-tool integrations were skipped. The pinned Vale and Google prose rules passed locally after the update. |
+| Reporting and template paths | The maintainer confirmed that the listed address is monitored for both security and conduct reports. The issue and PR template files and their linked policy and contribution files exist on the initialization branch. |
 
 ## Remaining Verification
 
-Confirm the reporting addresses are monitored for this project and verify the
-issue-form and pull-request-template links on GitHub. Rerun hosted checks on the
-reviewed vocabulary change. Verify scheduled scanner activation, an applicable
-Dependabot update job, and external-fork contribution behavior when available.
+Verify issue-form and pull-request-template rendering and links in GitHub after
+the initialization changes reach the default branch. Verify scheduled scanner
+activation, an applicable Dependabot update job, and external-fork contribution
+behavior when available.
 CODEOWNERS is assigned on the initialization branch; review requests and owner
 approval cannot be verified as an independent review with the sole maintainer.
-The PR remains a draft and has not been merged.
+On 2026-12-23, the PR was still a draft and had not been merged.
 
 ## Related Documents
 

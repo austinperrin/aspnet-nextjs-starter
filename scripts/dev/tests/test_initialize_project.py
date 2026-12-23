@@ -206,8 +206,10 @@ class ProjectInitializationTests(unittest.TestCase):
     self.assertEqual(cells[3:6], ['5–9 weeks', 'Not recorded', 'Not recorded'])
     self.assertEqual(cells[6], cells[7])
     self.assertIn('Completed', cells[9])
-    self.assertNotIn('aspnet-nextjs-starter/pull/1',
-                     (self.root / 'docs/roadmap/milestone-0-repository-foundation.md').read_text())
+    foundation = (self.root / 'docs/roadmap/milestone-0-repository-foundation.md').read_text()
+    self.assertNotIn('aspnet-nextjs-starter/pull/1', foundation)
+    self.assertNotIn('starter-verification.md', foundation)
+    self.assertIn('Record local and hosted checks', foundation)
 
   def test_finish_refuses_modified_candidates_and_unexpected_links(self):
     self.prepare_finish()
