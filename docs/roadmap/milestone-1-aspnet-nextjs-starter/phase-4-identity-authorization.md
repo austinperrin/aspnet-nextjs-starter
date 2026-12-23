@@ -1,0 +1,138 @@
+# Phase 4: Add Identity and Authorization
+
+[Docs](../../README.md) > [Roadmap](../README.md) > [Milestone 1](README.md) > Phase 4
+
+## Goal and Prerequisites
+
+**Goal:** The API supports the account lifecycle, authentication, authorization, and protected administration defined in this phase.
+
+**Prerequisites:** [Phase 3](phase-3-backend.md) supplies the backend baseline; the decisions in [Phase 2](phase-2-stack-decisions.md) govern the security design.
+The identity and authorization, account-security, and authentication-implementation
+ADRs must be accepted before their dependent work begins. The durations and limits
+below are baseline targets to review and approve in those ADRs.
+
+## Development Checklist
+
+### Access foundations
+
+- [ ] Implement account states, active role assignments, and the approved role and permission model.
+- [ ] Represent pending verification, active, self-deactivated, and suspended
+  accounts explicitly, with a separate email-verification timestamp and no
+  independently writable duplicate activation flag.
+- [ ] Require an enabled role assignment for account eligibility; deny suspended
+  accounts and accounts without an enabled role, including existing sessions.
+- [ ] Implement the browser session boundary, request-forgery protection, expiration, and revocation.
+- [ ] Provide a same-origin browser session with server-side idle and overall
+  limits of 15 minutes and eight hours, respectively, and account-wide revocation.
+- [ ] Deny existing sessions when account eligibility or access grants change.
+- [ ] Implement the approved password policy, password checking, and credential migration behavior.
+- [ ] Require at least 15 characters for new passwords, support long passphrases,
+  and screen common and compromised choices. If online screening is unavailable,
+  refuse new enrollment and reset with a retry response while allowing existing sign-in.
+- [ ] Use the approved password-hashing approach for new credentials and verify
+  supported existing hashes during migration; review Argon2id as the baseline target.
+- [ ] Add trusted client-address handling and shared request limits for sensitive account actions.
+- [ ] Trust forwarded client addresses only from configured proxies. Verify a direct
+  client cannot choose its limit key through a forwarded header.
+- [ ] Enforce persistent authenticator failure limits and test concurrent attempts.
+- [ ] Limit consecutive failures for each account authenticator to at most 100
+  across time windows; disable the affected authenticator until independently
+  verified recovery or rebinding. Test concurrent attempts and counter resets.
+
+### Account lifecycle
+
+- [ ] Implement registration, verification, verification resend, and registration limits.
+- [ ] Keep new local accounts pending until email verification; public registration
+  cannot select roles, permissions, privileged status, or protected state fields.
+- [ ] Implement sign-in and sign-out with generic responses where disclosure would expose accounts.
+- [ ] Implement password recovery and a distinct claim flow for explicitly claimable accounts.
+- [ ] For claimable passwordless accounts, use a time-limited claim that verifies
+  the address, sets the first password, clears the claim state, and leaves the user
+  signed out. Deny ordinary recovery and credential attachment for other passwordless accounts.
+- [ ] Implement profile edits, email changes, password changes, and recent-reauthentication checks.
+- [ ] Require recent account-bound reauthentication within five minutes for email,
+  password, factor, and grant changes; re-evaluate eligibility at the protected action.
+- [ ] Implement voluntary deactivation and verified reactivation, separate from administrator suspension.
+- [ ] Require an administrator to restore a suspended account; password recovery
+  and self-service reactivation must not clear suspension. Restore an unverified
+  local account to pending and an eligible verified account to active.
+- [ ] Add local mail capture and the approved production mail delivery boundary.
+
+### Authentication assurance
+
+- [ ] Implement MFA eligibility rules for privileged and assigned accounts.
+- [ ] Require MFA for privileged accounts and accounts assigned a role requiring
+  MFA. After password sign-in, restrict a required account without a usable factor
+  to enrollment until a factor is established.
+- [ ] Allow an optional account with no enrolled factor to use password-only access;
+  do not treat email verification or password re-entry as MFA assurance.
+- [ ] Add authenticator enrollment, challenge, reauthentication, and factor removal safeguards.
+- [ ] Support TOTP enrollment, sign-in challenges, and reauthentication. Protect
+  authenticator secrets with versioned keys delivered through the approved secret
+  boundary; verify rotation and failure on missing or invalid key material.
+- [ ] Add passkey enrollment, authentication, reauthentication, and factor management.
+- [ ] Require user verification for passkeys used as a second factor; verify
+  origin, challenge, and cross-origin handling in the approved implementation.
+- [ ] Add single-use recovery codes, replacement, failure limits, and corresponding notifications.
+- [ ] Store only hashes of project-owned recovery codes; consume each code once
+  under concurrent requests and enforce a persistent account failure limit.
+- [ ] Provide an independently verified account recovery or factor-rebinding procedure.
+- [ ] Prevent password reset or email ownership alone from removing or satisfying
+  MFA. Require independently verified recovery when all usable factors are lost.
+- [ ] Prevent removal of the last required factor, revoke affected sessions after
+  factor changes, and invalidate obsolete recovery codes when policy requires it.
+- [ ] Require appropriate recent authentication for sensitive factor and account changes.
+- [ ] Record approved security events without passwords, tokens, recovery codes, or unrelated data.
+
+### Authorization and administration
+
+- [ ] Implement role checks and an account-level attribute-policy example at the API boundary.
+- [ ] Use a deny-by-default attribute policy and enforce it in the backend, including
+  filtered list results; do not rely on frontend visibility for authorization.
+- [ ] Apply authorization to list, detail, creation, update, and deletion operations as applicable.
+- [ ] Add protected user, role, permission, and grant management endpoints.
+- [ ] Enforce delegated-manager limits, actor attribution, grant boundaries, and self-lockout safeguards.
+- [ ] Allow delegated account managers to list, suspend, and restore ordinary
+  accounts only. Deny management of privileged users or other managers, direct
+  password changes, unverified address changes, and grant or role changes.
+- [ ] Reserve role membership, direct permissions, and superuser changes for an
+  active superuser; require recent reauthentication for each grant change.
+- [ ] Distinguish direct user permissions from role-derived permissions; require
+  session-scoped authorization and record the actor for grant changes.
+- [ ] Prevent removal or disabling of the last eligible administrator.
+- [ ] Verify changes to roles, account state, and factors affect existing sessions.
+
+### Verification
+
+- [ ] Test successful and denied registration, verification, sign-in, recovery, and account changes.
+- [ ] Test account enumeration defenses, request-forgery checks, rate limits, and revocation.
+- [ ] Test MFA enrollment, authentication, recovery, factor removal, and concurrent failures.
+- [ ] Test restricted enrollment, optional password-only access, passkey user
+  verification, recovery-code single use, factor rotation, and recovery after lockout.
+- [ ] Test permitted and denied administrator operations, filtering, grants, and lockout safeguards.
+- [ ] Test stale or changed grants, role requirements, suspension, and factor
+  changes against existing sessions; verify unauthorized actors cannot change grants.
+- [ ] Run persistence and concurrency cases against isolated PostgreSQL resources.
+- [ ] Verify every public account action has one approved path without bypassing assurance checks.
+
+## Review Checklist
+
+- [ ] Run applicable checks and review the results.
+- [ ] Confirm documentation and decisions match the delivered work.
+- [ ] Review the phase outcome against its goal and prerequisites.
+
+## Exit Criteria
+
+- [ ] The account and administration behaviors in this phase are available through the API and their security boundaries are verified.
+- [ ] Link evidence that the result was reviewed and delivered.
+
+## Progress and Evidence
+
+See the [roadmap schedule](../README.md#schedule) for status and dates. Record
+reviewed changes, blockers, and verification evidence here as work proceeds.
+
+## Related Documents
+
+- [Milestone 1](README.md) - Outcome and phase order.
+- [Roadmap index](../README.md) - Schedule and ownership.
+- [Decision log](../../adr/README.md) - Approved and open choices.

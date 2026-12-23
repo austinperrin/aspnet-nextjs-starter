@@ -1,0 +1,72 @@
+# Phase 3: Build the Backend Baseline
+
+[Docs](../../README.md) > [Roadmap](../README.md) > [Milestone 1](README.md) > Phase 3
+
+## Goal and Prerequisites
+
+**Goal:** An ASP.NET Core API runs independently, uses PostgreSQL, and has repeatable backend checks.
+
+**Prerequisites:** [Phase 2](phase-2-stack-decisions.md) approves the required runtime, data, dependency, and configuration decisions.
+The application-baseline and identity ADRs, and the secret-management decision
+for the selected runtime delivery path, must be accepted before their dependent
+implementation begins.
+
+## Development Checklist
+
+### Project and persistence
+
+- [ ] Create the approved ASP.NET Core API structure and dependency resolution files.
+- [ ] Add a liveness endpoint that does not require a healthy identity service.
+- [ ] Create the account model and first migration using the approved identity decision.
+- [ ] Use a UUID account identifier, an email login identifier with database-enforced
+  case-insensitive uniqueness, an optional unique username, and no required
+  product-specific profile fields.
+- [ ] Require email verification by default. If a development bootstrap override
+  is approved, restrict it to development mode and do not mark email as verified.
+- [ ] Add PostgreSQL configuration, migration commands, and a disposable test database path.
+- [ ] Add a first-administrator bootstrap command that does not embed a credential.
+- [ ] Add required baseline role provisioning and separate optional example-role provisioning.
+- [ ] Require exactly one default role and provide four optional permission-free
+  example roles; do not assign product permissions through those examples.
+- [ ] Verify clean database creation, migration, account creation, and bootstrap.
+
+### Configuration and verification
+
+- [ ] Implement approved runtime configuration and secret delivery after ADR approval.
+- [ ] Verify missing configuration or inaccessible required secrets fail with clear errors.
+- [ ] Verify isolated test values cannot be mistaken for production configuration.
+- [ ] Verify a local secret-delivery path supplies the database credential and
+  application signing material without tracked credentials; record the approved
+  manager, access scope, and delivery boundary.
+- [ ] Verify an authorized local identity can read only its intended secret,
+  restart preserves required signing material, and missing access stops startup.
+- [ ] Document and test rotation and an adopter's reviewed replacement path for
+  the selected secret manager; use isolated values for CI.
+- [ ] Add backend build, formatting or lint, and test commands using approved tools.
+- [ ] Test the liveness endpoint and persistence behavior against PostgreSQL.
+- [ ] Test duplicate email addresses with different capitalization, account
+  creation, role provisioning, and privileged-account bootstrap on a fresh database.
+- [ ] Document install, configuration, migration, startup, and backend verification.
+- [ ] Review dependency licenses, security advisories, and update coverage.
+
+## Review Checklist
+
+- [ ] Run applicable checks and review the results.
+- [ ] Confirm documentation and decisions match the delivered work.
+- [ ] Review the phase outcome against its goal and prerequisites.
+
+## Exit Criteria
+
+- [ ] A clean checkout can migrate PostgreSQL, start the API, and pass backend checks.
+- [ ] Link evidence that the result was reviewed and delivered.
+
+## Progress and Evidence
+
+See the [roadmap schedule](../README.md#schedule) for status and dates. Record
+reviewed changes, blockers, and verification evidence here as work proceeds.
+
+## Related Documents
+
+- [Milestone 1](README.md) - Outcome and phase order.
+- [Roadmap index](../README.md) - Schedule and ownership.
+- [Decision log](../../adr/README.md) - Approved and open choices.

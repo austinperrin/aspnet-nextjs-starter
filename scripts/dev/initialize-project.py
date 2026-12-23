@@ -1,4 +1,4 @@
-"""Preview or apply the one-time GitHub project initialization changes."""
+"""Preview or apply GitHub project initialization changes."""
 
 import argparse
 from datetime import datetime
@@ -11,37 +11,38 @@ from zoneinfo import ZoneInfo
 
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCE_REPOSITORY = 'austinperrin/scaffolding'
-SOURCE_ALIASES = (SOURCE_REPOSITORY, 'austinperrin/base')
+SOURCE_REPOSITORY = 'austinperrin/aspnet-nextjs-starter'
 SOURCE_URL = f'https://github.com/{SOURCE_REPOSITORY}'
 SOURCE_EMAIL = 'perrinaustin@gmail.com'
 STARTER_OWNER = '@austinperrin'
 
-URL_FILES = {
-  '.github/ISSUE_TEMPLATE/config.yml': 1,
-}
-EMAIL_FILES = ('SECURITY.md', 'CODE_OF_CONDUCT.md')
+URL_FILES = {'.github/ISSUE_TEMPLATE/config.yml': 1}
+MILESTONE_DIR = 'docs/roadmap/milestone-1-aspnet-nextjs-starter'
+BASELINE = 'docs/roadmap/milestone-1-application-baseline.md'
 REMOVALS = (
-  'docs/architecture/phase-6-verification.md',
+  f'{MILESTONE_DIR}/README.md',
+  *(f'{MILESTONE_DIR}/phase-{name}.md' for name in (
+    '1-starter-identity', '2-stack-decisions', '3-backend',
+    '4-identity-authorization', '5-frontend', '6-integration', '7-adoption')),
   'docs/runbooks/initialize-repository.md',
   'scripts/dev/initialize-project.py',
   'scripts/dev/tests/test_initialize_project.py',
 )
 
-PROJECT_MILESTONE = '''# Milestone 0: Repository Scaffolding
+PROJECT_FOUNDATION = '''# Milestone 0: Repository Foundation
 
 [Docs](../README.md) > [Roadmap](README.md) > Milestone 0
 
-* **Status**: <span style="color: green;">Completed</span>
-* **Owner**: Repository maintainers
-* **Target**: No recorded target
-* **Scope**: Establish the repository's identity, policies, documentation, tooling,
-  and maintenance practices.
+- **Outcome:** Establish the repository's policies, documentation, decisions,
+  tooling, automation, and maintenance procedures.
+- **Owner and schedule:** [Roadmap schedule](README.md#schedule).
+- **Status:** <span style="color: green;">Completed</span>
+- **Target:** No recorded target.
 
-This milestone records the completed repository baseline. Its schedule dates
-mark when this baseline was established; the estimate describes the typical
-effort to build these practices. Plan the next project goal as Milestone 1 using the
-[milestone planning template](milestone-template.md).
+This milestone records the completed repository baseline. Its estimate describes
+the typical effort to establish these practices; its actual dates mark when this
+baseline was initialized. [Milestone 1](milestone-1-application-baseline.md)
+establishes the application baseline on it.
 
 ## Completed Scope
 
@@ -53,23 +54,41 @@ effort to build these practices. Plan the next project goal as Milestone 1 using
 | Local and hosted checks | Developer helpers, repository checks, and GitHub workflows provide the initial validation paths. |
 | Maintenance | Runbooks cover issue triage, dependencies, releases, credential exposure, and GitHub settings. |
 
-## Verification
+## Verification and Handoff
 
-The project setup pull request records this repository's local and hosted checks,
-reporting contacts, and live settings. Recheck GitHub controls when ownership,
-workflows, or review policy changes by following the
-[GitHub configuration runbook](../runbooks/configure-github.md). A copied workflow
-does not activate repository settings on its own.
-
-[ADR-0002](../adr/0002-secret-management.md) and
-[ADR-0004](../adr/0004-release-versioning.md) remain Proposed. Decide their
-outcomes when the project has the relevant requirements and decision maker.
+The project setup pull request records local and hosted checks, reporting
+contacts, and repository settings. Follow the
+[GitHub configuration runbook](../runbooks/configure-github.md) when settings
+or ownership change. Workflow files alone do not activate settings. Review open
+choices in the [decision log](../adr/README.md).
 
 ## Related Documents
 
-- [Roadmap index](README.md) - Plan Milestone 1 and later project work.
-- [Documentation hub](../README.md) - Find standards, decisions, and runbooks.
-- [Repository settings](../architecture/repository-settings.md) - Controls to verify for this repository.
+- [Roadmap index](README.md) - Plan subsequent project work.
+- [Milestone 1](milestone-1-application-baseline.md) - Application baseline.
+- [Documentation hub](../README.md) - Standards, decisions, and runbooks.
+- [Repository settings](../architecture/repository-settings.md) - Controls and verification.
+'''
+
+PROJECT_BASELINE = '''# Milestone 1: Application Baseline
+
+[Docs](../README.md) > [Roadmap](README.md) > Milestone 1
+
+This milestone records the established ASP.NET Core API, PostgreSQL database,
+and Next.js React TypeScript application. It includes account lifecycle,
+authentication, authorization, administrative workflows, local operations,
+automated checks, and browser journeys. The [roadmap schedule](README.md#schedule)
+records its setup dates and status. Plan subsequent work as Milestone 2.
+
+## Verification
+
+The project setup pull request records the project's checks, reporting contacts,
+and repository settings. Review open choices in the [decision log](../adr/README.md).
+
+## Related Documents
+
+- [Roadmap index](README.md) - Plan subsequent project work.
+- [Repository foundation](milestone-0-repository-foundation.md) - Repository practices.
 '''
 
 
@@ -91,8 +110,8 @@ def repository_root():
       name = url[len(prefix):]
       if not re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+', name):
         break
-      if name.lower() in SOURCE_ALIASES:
-        raise ValueError('The origin remote still points to the foundation repository.')
+      if name.lower() == SOURCE_REPOSITORY:
+        raise ValueError('The origin remote still points to the starter repository.')
       return name
   raise ValueError('The origin remote must identify the new GitHub repository.')
 
@@ -143,7 +162,7 @@ def configure_plan(repository, security_email, conduct_email, retain_source_cont
   validate_email(conduct_email)
   retains_contact = SOURCE_EMAIL in (security_email, conduct_email)
   if retains_contact and not retain_source_contact:
-    raise ValueError('Use --retain-source-contact to keep the scaffold reporting address.')
+    raise ValueError('Use --retain-source-contact to keep the starter reporting address.')
   if retain_source_contact and not retains_contact:
     raise ValueError('--retain-source-contact requires a matching reporting address.')
   destination = f'https://github.com/{repository}'
@@ -160,142 +179,117 @@ def configure_plan(repository, security_email, conduct_email, retain_source_cont
 
 
 def tracked_and_unchanged(name):
-  tracked = run_git('ls-files', '--error-unmatch', '--', name)
-  changed = run_git('diff', '--quiet', 'HEAD', '--', name)
-  if tracked.returncode or changed.returncode or (ROOT / name).is_symlink():
+  if (run_git('ls-files', '--error-unmatch', '--', name).returncode or
+      run_git('diff', '--quiet', 'HEAD', '--', name).returncode or
+      (ROOT / name).is_symlink()):
     raise ValueError(f'Setup file is missing or modified: {name}')
   read_file(name)
 
 
 def finish_plan(setup_date, retain_source_contact=False, retain_starter_owner=False):
   repository = repository_root()
-  for name in REMOVALS:
+  roadmap_name = 'docs/roadmap/README.md'
+  foundation_name = 'docs/roadmap/milestone-0-repository-foundation.md'
+  for name in (*REMOVALS, roadmap_name, foundation_name):
     tracked_and_unchanged(name)
+  if (ROOT / BASELINE).exists() or (ROOT / BASELINE).is_symlink():
+    raise ValueError(f'Project milestone already exists: {BASELINE}')
   destination = f'https://github.com/{repository}'
   for name, count in URL_FILES.items():
     content = read_file(name)
     if SOURCE_URL in content or content.count(destination) != count:
       raise ValueError(f'Confirm the new repository links in {name} before finishing.')
-  retains_contact = any(SOURCE_EMAIL in read_file(name) for name in EMAIL_FILES)
-  if retains_contact and not retain_source_contact:
-    raise ValueError('Use --retain-source-contact to keep the scaffold reporting address.')
-  if retain_source_contact and not retains_contact:
-    raise ValueError('--retain-source-contact requires a matching reporting address.')
-  readme = read_file('README.md')
-  if ('# Repository Scaffolding' in readme or 'initialize-repository.md' in readme
-      or any(alias in readme for alias in SOURCE_ALIASES)):
-    raise ValueError('Replace the root README and its setup link before finishing.')
+  retained = any(SOURCE_EMAIL in read_file(name) for name in ('SECURITY.md', 'CODE_OF_CONDUCT.md'))
+  if retained != retain_source_contact:
+    raise ValueError('Use --retain-source-contact only when keeping the starter reporting address.')
+  owner_lines = (line.split('#', 1)[0].split()[1:]
+                 for line in read_file('.github/CODEOWNERS').splitlines())
+  retained_owner = any(token.lower() == STARTER_OWNER.lower()
+                       for tokens in owner_lines for token in tokens)
+  if retained_owner != retain_starter_owner:
+    raise ValueError('Use --retain-starter-owner only when keeping an active starter owner mapping.')
   owners = read_file('.github/CODEOWNERS')
   if '@your-maintainer' in owners or '@your-org' in owners:
     raise ValueError('Assign or remove the example CODEOWNERS accounts before finishing.')
-  active_owners = (line.split('#', 1)[0].split()[1:] for line in owners.splitlines())
-  retains_owner = any(token.lower() == STARTER_OWNER.lower()
-                      for tokens in active_owners for token in tokens)
-  if retains_owner and not retain_starter_owner:
-    raise ValueError('Use --retain-starter-owner to explicitly keep the starter owner.')
-  if retain_starter_owner and not retains_owner:
-    raise ValueError('--retain-starter-owner requires an active starter owner mapping.')
+  readme = read_file('README.md')
+  if ('# ASP.NET Core and Next.js Starter' in readme.splitlines() or
+      'initialize-repository.md' in readme or SOURCE_URL in readme):
+    raise ValueError('Replace the root README and its setup link before finishing.')
 
-  plan = {}
-  name = 'docs/architecture/README.md'
-  row = '| [Phase 6 verification record](phase-6-verification.md) | Historical foundation results and remaining verification cases |\n'
-  plan[name] = replace_count(name, row, '', 1)
-
-  name = 'docs/roadmap/milestone-0-repository-scaffolding.md'
-  tracked_and_unchanged(name)
-  plan[name] = PROJECT_MILESTONE
-
-  name = 'docs/roadmap/README.md'
-  tracked_and_unchanged(name)
-  content = read_file(name)
-  source_row = ('| [Milestone 0: Repository Scaffolding](milestone-0-repository-scaffolding.md) '
-                '|  | Repository maintainers | 5–9 weeks | Not recorded | Not recorded '
-                '| 2026-11-07 | 2026-11-11 | Not measured '
-                '| <span style="color: green;">Completed</span> |')
-  project_row = ('| [Milestone 0: Repository Scaffolding](milestone-0-repository-scaffolding.md) '
-                 '|  | Repository maintainers | 5–9 weeks | Not recorded | Not recorded '
-                 f'| {setup_date} | {setup_date} | Not measured '
-                 '| <span style="color: green;">Completed</span> |')
-  if content.count(source_row) != 1:
-    raise ValueError('The source roadmap schedule changed; review it manually.')
-  content = content.replace(source_row, project_row)
-  rows = content.splitlines(keepends=True)
-  phase_rows = [row for row in rows if row.startswith('|  | [Phase ')]
-  if len(phase_rows) != 10 or any(
-      sum(row.startswith(f'|  | [Phase {number}: ') for row in phase_rows) != 1
-      for number in range(10)):
-    raise ValueError('The source roadmap phases changed; review them manually.')
-  plan[name] = ''.join(row for row in rows if row not in phase_rows)
-
+  rows = read_file(roadmap_name).splitlines(keepends=True)
+  foundation_rows = [row for row in rows if row.startswith('| [Milestone 0:')]
+  milestone_rows = [row for row in rows if row.startswith('| [Milestone 1:')]
+  phase_rows = [row for row in rows if row.startswith('|  | [Phase ')
+                and f'({MILESTONE_DIR.removeprefix("docs/roadmap/")}/' in row]
+  if len(foundation_rows) != 1 or len(milestone_rows) != 1 or len(phase_rows) != 7:
+    raise ValueError('The milestone schedule changed; review it manually.')
+  for row in foundation_rows + milestone_rows + phase_rows:
+    cells = [cell.strip() for cell in row.strip().strip('|').split('|')]
+    if (len(cells) != 10 or cells[9] != '<span style="color: green;">Completed</span>' or
+        not re.fullmatch(r'\d{4}-\d{2}-\d{2}', cells[7])):
+      raise ValueError('Milestones 0 and 1 and each phase must be completed with actual end dates before finishing.')
+  if any(sum(row.startswith(f'|  | [Phase {number}:') for row in phase_rows) != 1
+         for number in range(1, 8)):
+    raise ValueError('The milestone phases changed; review them manually.')
+  foundation_row = ('| [Milestone 0: Repository foundation](milestone-0-repository-foundation.md) '
+                    f'|  | Repository maintainers | 5–9 weeks | Not recorded | Not recorded | {setup_date} '
+                    f'| {setup_date} | Not measured | <span style="color: green;">Completed</span> |\n')
+  baseline_row = ('| [Milestone 1: Application baseline](milestone-1-application-baseline.md) '
+                  f'|  | Repository maintainers | TBD | Not recorded | Not recorded | {setup_date} '
+                  f'| {setup_date} | Not measured | <span style="color: green;">Completed</span> |\n')
+  plan = {
+    roadmap_name: ''.join(foundation_row if row in foundation_rows else
+                          baseline_row if row in milestone_rows else row
+                          for row in rows if row not in phase_rows),
+    foundation_name: PROJECT_FOUNDATION,
+    BASELINE: PROJECT_BASELINE,
+  }
   name = 'docs/runbooks/README.md'
-  row = '| [Initialize a project repository](initialize-repository.md) | Turn the scaffold into a new project repository |\n'
+  row = '| [Initialize a project repository](initialize-repository.md) | Initialize a project from the starter |\n'
   plan[name] = replace_count(name, row, '', 1)
-
   name = 'scripts/README.md'
   row = '| [initialize-project.py](dev/initialize-project.py) | Previews or applies one-time project setup and cleanup | `python3 scripts/dev/initialize-project.py --help` |\n'
   content = replace_count(name, row, '', 1)
-  section = (
-    '## One-Time Project Initialization\n\n'
-    'The [initialization runbook](../docs/runbooks/initialize-repository.md) owns the\n'
-    'setup order. `initialize-project.py configure` previews the issue chooser URL and\n'
-    'reporting-contact replacements; `finish` previews a project-owned Milestone 0\n'
-    'record and removal of one-time files. Each stage requires `--apply` to write\n'
-    'changes. The helper checks the destination GitHub remote, refuses modified\n'
-    'removal candidates, and checks documentation after applying changes. It leaves\n'
-    'the root README, review owners, ADR outcomes, and live repository settings for\n'
-    'the maintainer to resolve. To keep the monitored scaffold reporting address, pass\n'
-    '`--retain-source-contact` to both `configure` and `finish`.\n\n'
-  )
-  if content.count(section) != 1:
-    raise ValueError('The script-reference setup section changed; review it manually.')
-  plan[name] = content.replace(section, '')
-
+  section_start = content.index('## One-Time Project Initialization\n')
+  section_end = content.index('\n## ADR Generation\n', section_start)
+  plan[name] = content[:section_start] + content[section_end + 1:]
   name = 'docs/runbooks/configure-github.md'
   content = read_file(name)
   old = ('- Complete the [identity and contact setup](initialize-repository.md#set-identity-and-reporting-contacts)\n'
          '  for identity and reporting contacts before inviting reports or relying on\n'
          '  the issue forms.\n')
-  if old in content:
-    content = content.replace(old,
-      '- Confirm the project identity and reporting contacts before inviting\n'
-      '  reports or relying on the issue forms.\n')
-    related = '- [Initialize a project repository](initialize-repository.md) - Identity and reporting-contact setup.\n'
-    if content.count(related) != 1:
-      raise ValueError('The GitHub runbook setup link changed; review it manually.')
-    content = content.replace(related,
-      '- [Security policy](../../SECURITY.md) - Private reporting channels.\n')
-    plan[name] = content
-
-  for name in REMOVALS:
-    plan[name] = None
-
+  related = '- [Initialize a project repository](initialize-repository.md) - Identity and reporting-contact setup.\n'
+  if content.count(old) != 1 or content.count(related) != 1:
+    raise ValueError('The GitHub runbook setup links changed; review them manually.')
+  plan[name] = content.replace(old, '- Confirm the project identity and reporting contacts before inviting\n'
+                                '  reports or relying on the issue forms.\n').replace(
+    related, '- [Security policy](../../SECURITY.md) - Private reporting channels.\n')
+  plan.update({name: None for name in REMOVALS})
   for current, directories, files in os.walk(ROOT, followlinks=False):
-    directories[:] = [directory for directory in directories
-                      if directory != '.git' and not (Path(current) / directory).is_symlink()]
+    directories[:] = [name for name in directories
+                      if name != '.git' and not (Path(current) / name).is_symlink()]
     for filename in files:
       path = Path(current) / filename
       if path.suffix != '.md' or path.is_symlink():
         continue
       name = path.relative_to(ROOT).as_posix()
-      content = plan.get(name)
-      if content is None and name in plan:
+      if name in plan and plan[name] is None:
         continue
-      content = content if content is not None else path.read_text(encoding='utf-8')
-      if 'phase-6-verification.md' in content:
-        raise ValueError(f'An incoming verification-record link remains in {name}.')
-      if 'initialize-repository.md' in content:
-        raise ValueError(f'An incoming initialization-runbook link remains in {name}.')
-      if any(alias in content for alias in SOURCE_ALIASES):
-        raise ValueError(f'A source-repository reference remains in {name}.')
+      content = plan[name] if name in plan else path.read_text(encoding='utf-8')
+      if ('initialize-repository.md' in content or
+          'milestone-1-aspnet-nextjs-starter/' in content or SOURCE_URL in content):
+        raise ValueError(f'A starter-specific reference remains in {name}.')
   return plan
 
 
 def apply_plan(plan):
-  originals = {name: (ROOT / name).read_bytes() for name in plan}
+  originals = {name: (ROOT / name).read_bytes() if (ROOT / name).exists() else None
+               for name in plan}
   try:
     for name, content in plan.items():
       path = ROOT / name
-      if path.read_bytes() != originals[name]:
+      current = path.read_bytes() if path.exists() else None
+      if path.is_symlink() or current != originals[name]:
         raise ValueError(f'{name} changed during setup; no further files were updated.')
       if content is None:
         path.unlink()
@@ -309,7 +303,12 @@ def apply_plan(plan):
         raise ValueError(f'{check} failed after setup:\n{result.stdout}{result.stderr}')
   except (OSError, ValueError):
     for name, content in originals.items():
-      (ROOT / name).write_bytes(content)
+      path = ROOT / name
+      if content is None:
+        path.unlink(missing_ok=True)
+      else:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(content)
     raise
 
 
@@ -323,7 +322,7 @@ def main():
   configure.add_argument('--security-email', required=True)
   configure.add_argument('--conduct-email', required=True)
   configure.add_argument('--retain-source-contact', action='store_true',
-                         help='Explicitly keep the monitored scaffold reporting address')
+                         help='Explicitly keep the monitored starter reporting address')
   configure.add_argument('--apply', action='store_true', help='Apply the previewed changes')
   owners = commands.add_parser('owners', help='Select the default starter review owner')
   selection = owners.add_mutually_exclusive_group(required=True)
@@ -331,11 +330,9 @@ def main():
   selection.add_argument('--retain-starter-owner', action='store_true',
                          help='Explicitly keep the starter owner')
   owners.add_argument('--apply', action='store_true', help='Apply the previewed changes')
-  finish = commands.add_parser('finish', help='Remove one-time source records and setup files')
-  finish.add_argument('--retain-source-contact', action='store_true',
-                      help='Confirm the monitored scaffold reporting address is still intended')
-  finish.add_argument('--retain-starter-owner', action='store_true',
-                      help='Confirm the starter owner is still intended')
+  finish = commands.add_parser('finish', help='Convert completed starter records for the new project')
+  finish.add_argument('--retain-source-contact', action='store_true')
+  finish.add_argument('--retain-starter-owner', action='store_true')
   finish.add_argument('--apply', action='store_true', help='Apply the previewed changes')
   args = parser.parse_args()
   if args.command == 'configure':
@@ -348,7 +345,7 @@ def main():
   else:
     setup_date = datetime.now(ZoneInfo('America/Chicago')).date().isoformat()
     plan = finish_plan(setup_date, args.retain_source_contact, args.retain_starter_owner)
-    print(f'Milestone 0 actual start and end: {setup_date} (America/Chicago)')
+    print(f'Baseline setup date: {setup_date} (America/Chicago)')
   for name, content in plan.items():
     action = 'remove' if content is None else 'update'
     print(f'{"Will" if args.apply else "Would"} {action}: {name}')
