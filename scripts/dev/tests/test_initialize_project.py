@@ -35,6 +35,14 @@ class ProjectInitializationTests(unittest.TestCase):
       target = self.root / name
       target.parent.mkdir(parents=True, exist_ok=True)
       shutil.copy2(SOURCE / name, target)
+    # Exercise the scaffold initializer against its original input state even
+    # after this repository has initialized its own identity and ownership.
+    chooser = self.root / '.github/ISSUE_TEMPLATE/config.yml'
+    chooser.write_text(chooser.read_text().replace(
+      'https://github.com/austinperrin/aspnet-nextjs-starter/security/policy',
+      'https://github.com/austinperrin/scaffolding/security/policy'))
+    (self.root / '.github/CODEOWNERS').write_text(
+      '# Example owner\n# * @your-maintainer\n')
     self.git('init', '-q', '-b', 'main')
     self.git('config', 'user.name', 'Fixture Maintainer')
     self.git('config', 'user.email', 'fixture@example.test')
@@ -191,6 +199,50 @@ class ProjectInitializationTests(unittest.TestCase):
     self.assertNotEqual(result.returncode, 0)
     self.assertIn('requires a matching reporting address', result.stderr)
     self.assertEqual(self.git('status', '--porcelain').stdout, '')
+
+  def test_starter_owner_can_be_explicitly_retained_or_replaced(self):
+    owners = self.root / '.github/CODEOWNERS'
+    owners.write_text('# Starter owners\n* @austinperrin\n/.github/CODEOWNERS @austinperrin\n')
+    original = owners.read_text()
+    refused = self.helper('owners', '--owner', '@AustinPerrin', check=False)
+    self.assertNotEqual(refused.returncode, 0)
+    self.assertIn('--retain-starter-owner', refused.stderr)
+    retained = self.helper('owners', '--retain-starter-owner', '--apply')
+    self.assertIn('Starter owner explicitly retained', retained.stdout)
+    self.assertEqual(owners.read_text(), original)
+    preview = self.helper('owners', '--owner', '@example/team')
+    self.assertIn('Would update: .github/CODEOWNERS', preview.stdout)
+    self.assertEqual(owners.read_text(), original)
+    self.helper('owners', '--owner', '@example/team', '--apply')
+    self.assertEqual(owners.read_text(),
+                     '# Starter owners\n* @example/team\n/.github/CODEOWNERS @example/team\n')
+
+  def test_owner_selection_rejects_invalid_or_changed_mappings(self):
+    owners = self.root / '.github/CODEOWNERS'
+    owners.write_text('* @austinperrin\n/.github/CODEOWNERS @austinperrin\n')
+    for owner in ('example', '@example extra', '@example/team/other'):
+      with self.subTest(owner=owner):
+        result = self.helper('owners', '--owner', owner, '--apply', check=False)
+        self.assertNotEqual(result.returncode, 0)
+    owners.write_text('* @someone-else\n')
+    result = self.helper('owners', '--retain-starter-owner', check=False)
+    self.assertNotEqual(result.returncode, 0)
+    self.assertIn('review ownership manually', result.stderr)
+    self.assertEqual(owners.read_text(), '* @someone-else\n')
+
+  def test_finish_requires_explicit_confirmation_of_active_starter_owner(self):
+    self.prepare_finish()
+    owners = self.root / '.github/CODEOWNERS'
+    owners.write_text('* @AustinPerrin\n/.github/CODEOWNERS @austinperrin\n')
+    refused = self.helper('finish', check=False)
+    self.assertNotEqual(refused.returncode, 0)
+    self.assertIn('--retain-starter-owner', refused.stderr)
+    self.assertIn('Would remove:', self.helper('finish', '--retain-starter-owner').stdout)
+    owners.write_text('# @austinperrin\n* @example\n')
+    refused = self.helper('finish', '--retain-starter-owner', check=False)
+    self.assertNotEqual(refused.returncode, 0)
+    self.assertIn('requires an active starter owner mapping', refused.stderr)
+    self.assertIn('Would remove:', self.helper('finish').stdout)
 
   def test_example_owners_block_finish(self):
     self.configure('--apply')

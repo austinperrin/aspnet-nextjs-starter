@@ -15,6 +15,7 @@ SOURCE_REPOSITORY = 'austinperrin/scaffolding'
 SOURCE_ALIASES = (SOURCE_REPOSITORY, 'austinperrin/base')
 SOURCE_URL = f'https://github.com/{SOURCE_REPOSITORY}'
 SOURCE_EMAIL = 'perrinaustin@gmail.com'
+STARTER_OWNER = '@austinperrin'
 
 URL_FILES = {
   '.github/ISSUE_TEMPLATE/config.yml': 1,
@@ -115,6 +116,24 @@ def validate_email(value):
     raise ValueError('Enter a single email address without spaces or markup.')
 
 
+def owners_plan(owner, retain_starter_owner):
+  repository_root()
+  name = '.github/CODEOWNERS'
+  content = read_file(name)
+  expected = (f'* {STARTER_OWNER}\n', f'/.github/CODEOWNERS {STARTER_OWNER}\n')
+  if any(content.splitlines(keepends=True).count(line) != 1 for line in expected):
+    raise ValueError('The starter CODEOWNERS mappings changed; review ownership manually.')
+  if retain_starter_owner:
+    return {}
+  if not re.fullmatch(r'@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:/[A-Za-z0-9][A-Za-z0-9_-]*)?', owner):
+    raise ValueError('Enter one GitHub user or team as @user or @organization/team.')
+  if owner.lower() == STARTER_OWNER.lower():
+    raise ValueError('Use --retain-starter-owner to explicitly keep the starter owner.')
+  for line in expected:
+    content = content.replace(line, line.replace(STARTER_OWNER, owner), 1)
+  return {name: content}
+
+
 def configure_plan(repository, security_email, conduct_email, retain_source_contact=False):
   if not re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+', repository):
     raise ValueError('Use OWNER/REPOSITORY for --repository.')
@@ -148,7 +167,7 @@ def tracked_and_unchanged(name):
   read_file(name)
 
 
-def finish_plan(setup_date, retain_source_contact=False):
+def finish_plan(setup_date, retain_source_contact=False, retain_starter_owner=False):
   repository = repository_root()
   for name in REMOVALS:
     tracked_and_unchanged(name)
@@ -169,6 +188,13 @@ def finish_plan(setup_date, retain_source_contact=False):
   owners = read_file('.github/CODEOWNERS')
   if '@your-maintainer' in owners or '@your-org' in owners:
     raise ValueError('Assign or remove the example CODEOWNERS accounts before finishing.')
+  active_owners = (line.split('#', 1)[0].split()[1:] for line in owners.splitlines())
+  retains_owner = any(token.lower() == STARTER_OWNER.lower()
+                      for tokens in active_owners for token in tokens)
+  if retains_owner and not retain_starter_owner:
+    raise ValueError('Use --retain-starter-owner to explicitly keep the starter owner.')
+  if retain_starter_owner and not retains_owner:
+    raise ValueError('--retain-starter-owner requires an active starter owner mapping.')
 
   plan = {}
   name = 'docs/architecture/README.md'
@@ -299,17 +325,29 @@ def main():
   configure.add_argument('--retain-source-contact', action='store_true',
                          help='Explicitly keep the monitored scaffold reporting address')
   configure.add_argument('--apply', action='store_true', help='Apply the previewed changes')
+  owners = commands.add_parser('owners', help='Select the default starter review owner')
+  selection = owners.add_mutually_exclusive_group(required=True)
+  selection.add_argument('--owner', help='Replacement GitHub user or team, including @')
+  selection.add_argument('--retain-starter-owner', action='store_true',
+                         help='Explicitly keep the starter owner')
+  owners.add_argument('--apply', action='store_true', help='Apply the previewed changes')
   finish = commands.add_parser('finish', help='Remove one-time source records and setup files')
   finish.add_argument('--retain-source-contact', action='store_true',
                       help='Confirm the monitored scaffold reporting address is still intended')
+  finish.add_argument('--retain-starter-owner', action='store_true',
+                      help='Confirm the starter owner is still intended')
   finish.add_argument('--apply', action='store_true', help='Apply the previewed changes')
   args = parser.parse_args()
   if args.command == 'configure':
     plan = configure_plan(args.repository, args.security_email, args.conduct_email,
                           args.retain_source_contact)
+  elif args.command == 'owners':
+    plan = owners_plan(args.owner, args.retain_starter_owner)
+    if args.retain_starter_owner:
+      print(f'Starter owner explicitly retained: {STARTER_OWNER}')
   else:
     setup_date = datetime.now(ZoneInfo('America/Chicago')).date().isoformat()
-    plan = finish_plan(setup_date, args.retain_source_contact)
+    plan = finish_plan(setup_date, args.retain_source_contact, args.retain_starter_owner)
     print(f'Milestone 0 actual start and end: {setup_date} (America/Chicago)')
   for name, content in plan.items():
     action = 'remove' if content is None else 'update'

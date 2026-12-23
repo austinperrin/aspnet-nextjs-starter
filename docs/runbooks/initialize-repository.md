@@ -13,6 +13,11 @@ This procedure is for initial setup. Keep the [roadmap](../roadmap/README.md),
 standards, decision records, and maintenance runbooks as the project's working
 documentation after setup.
 
+This starter is adapting the scaffold's initialization process for future
+adopters. Do not run the `finish` cleanup while developing the starter: it
+removes this runbook and the initialization helper. The remaining scaffold-specific
+steps will be adapted as the application baseline is built.
+
 ## Prerequisites and Access
 
 - Choose the new repository's name, owner, visibility, and default branch. Have
@@ -83,9 +88,23 @@ documentation after setup.
    commitments. Keep the
    Contributor Covenant attribution and existing copyright notices intact.
 7. Assign real users or teams in [`.github/CODEOWNERS`](../../.github/CODEOWNERS).
-   Confirm their access, then activate only the mappings the project needs. The
-   commented examples do not request reviews; remove or update the pending-setup
-   comments when the mapping is ready. Use the
+   This starter assigns `@austinperrin` as its default owner. To keep that owner
+   for the new repository, explicitly confirm the choice:
+
+   ```bash
+   python3 scripts/dev/initialize-project.py owners --retain-starter-owner
+   ```
+
+   To replace both starter mappings, preview the change with the new GitHub user
+   or team, then repeat with `--apply`:
+
+   ```bash
+   python3 scripts/dev/initialize-project.py owners --owner @OWNER
+   ```
+
+   Confirm the selected owner has write access and review any additional mappings
+   manually. The helper checks the two starter mappings but cannot verify GitHub
+   access or review requests. Use the
    [ownership standard](../standards/ownership.md#codeowners) for precedence and
    verification.
 
@@ -126,7 +145,9 @@ documentation after setup.
     ```
 
     If either policy file still uses its original reporting address, add
-    `--retain-source-contact` to this preview and the `--apply` command. Review
+    `--retain-source-contact` to this preview and the `--apply` command. If an
+    active CODEOWNERS mapping still names `@austinperrin`, also add
+    `--retain-starter-owner` to both commands after confirming that owner. Review
     the exact updates and removals, then repeat with `--apply`. This removes
     the one-time runbook and helper, its tests, and the original scaffold's
     Phase 6 verification record; it updates their incoming links and replaces
