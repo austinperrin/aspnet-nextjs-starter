@@ -54,10 +54,11 @@ record exists before it is created.
 
 ## Progress and Changes
 
-The repository foundation is recorded in Milestone 0. Repository-specific setup
-and its pull request remain in progress. Work on this milestone is planned to
-start on a subsequent branch after initialization is reviewed and merged. The
-repository contains no application baseline yet. Phase estimates and delivery
+The repository foundation and initialization were merged in
+[PR #1](https://github.com/austinperrin/aspnet-nextjs-starter/pull/1). Phase 1
+is reviewing the starter identity, repository controls, and adopter setup on a
+new branch. The repository contains no application baseline yet. The actual
+start date is pending the first milestone commit; phase estimates and delivery
 targets are not committed.
 
 Automated browser journeys are included during development so they can verify
@@ -65,10 +66,11 @@ delivered behavior before adoption.
 
 Each phase checklist is the work inventory for that phase. Complete and check an
 item only after its result is implemented or verified, as applicable; record the
-supporting PR, check, decision, or other evidence in that phase. Keep incomplete
-items unchecked. If a task needs further decisions or smaller steps, add those
-steps to the phase and review the scope before implementation. Update the roadmap
-schedule and phase evidence together as work progresses.
+supporting PR, check, decision, or other evidence in that phase's completion
+evidence section. Keep incomplete items unchecked. If a task needs further
+decisions or smaller steps, add those steps to the phase and review the scope
+before implementation. Update the roadmap schedule and phase evidence together as
+work progresses.
 
 After adopter initialization, retained project files must describe the adopter's
 own project and development history. Phase 7 specifies the inventory, reset,

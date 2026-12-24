@@ -21,6 +21,10 @@ commit. Set planned dates when the owner
 commits to a target. Use `TBD` for a future estimate or date that is still open;
 use `Not recorded` when a historical value was never recorded.
 
+Record a phase's actual end date and completed status after the PR delivering its
+outcomes merges, using that PR's merge date. The status update can be included in
+the next phase's work.
+
 ### Status and Variance Legend
 
 Use the same status text in this schedule and any milestone or phase progress
@@ -46,8 +50,8 @@ readable without styling.
 | Milestone | Stage / Phase | Owner | Estimate | Planned Start | Planned End | Actual Start | Actual End | Variance | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | [Milestone 0: Repository foundation](milestone-0-repository-foundation.md) |  | Repository maintainers | 5–9 weeks | Not recorded | Not recorded | 2026-12-23 | 2026-12-23 | Not measured | <span style="color: green;">Completed</span> |
-| [Milestone 1: ASP.NET Core and Next.js starter](milestone-1-aspnet-nextjs-starter/README.md) |  | Repository maintainers | TBD | TBD | TBD | TBD | TBD | TBD | <span style="color: #6b7280;">Planned</span> |
-|  | [Phase 1: Own the starter identity](milestone-1-aspnet-nextjs-starter/phase-1-starter-identity.md) | Repository maintainers | TBD | TBD | TBD | TBD | TBD | TBD | <span style="color: #6b7280;">Planned</span> |
+| [Milestone 1: ASP.NET Core and Next.js starter](milestone-1-aspnet-nextjs-starter/README.md) |  | Repository maintainers | TBD | TBD | TBD | TBD | TBD | TBD | <span style="color: #ca8a04;">In Progress</span> |
+|  | [Phase 1: Own the starter identity](milestone-1-aspnet-nextjs-starter/phase-1-starter-identity.md) | Repository maintainers | TBD | TBD | TBD | TBD | TBD | TBD | <span style="color: #ca8a04;">In Progress</span> |
 |  | [Phase 2: Record stack decisions](milestone-1-aspnet-nextjs-starter/phase-2-stack-decisions.md) | Repository maintainers | TBD | TBD | TBD | TBD | TBD | TBD | <span style="color: #6b7280;">Planned</span> |
 |  | [Phase 3: Build the backend baseline](milestone-1-aspnet-nextjs-starter/phase-3-backend.md) | Repository maintainers | TBD | TBD | TBD | TBD | TBD | TBD | <span style="color: #6b7280;">Planned</span> |
 |  | [Phase 4: Add identity and authorization](milestone-1-aspnet-nextjs-starter/phase-4-identity-authorization.md) | Repository maintainers | TBD | TBD | TBD | TBD | TBD | TBD | <span style="color: #6b7280;">Planned</span> |
@@ -92,6 +96,23 @@ them from the milestone instead of copying their rules. Keep each phase page
 focused on its own work, review, and exit criteria. Follow the
 [documentation standard](../standards/documentation.md) for navigation and page
 scope.
+
+Before marking a scheduled phase Completed, check every item in its development,
+review, and exit sections; record its actual start and end dates; and link
+supporting evidence under `Completion Evidence` in its progress section. Evidence
+can include the reviewed implementation, tests, decisions, and check runs. Reviewers must verify
+that the evidence exercises the stated outcomes, including applicable denial and
+recovery paths. Record approved scope changes explicitly and update the affected
+requirements and tests together.
+
+The documentation check enforces valid statuses and actual start and end dates for
+completed milestones and phases. For multi-phase milestones, it also checks milestone
+and phase checklists, phase-index alignment, and a linked completion-evidence item. It
+prevents completing a multi-phase milestone while a scheduled phase is incomplete.
+It cannot determine whether evidence is relevant or the implementation satisfies
+the requirements; reviewers must assess those claims and the files included in
+the change. The [repository checks reference](../architecture/repository-checks.md#documentation-coverage)
+describes the automation and its limits.
 
 ## Related Documents
 

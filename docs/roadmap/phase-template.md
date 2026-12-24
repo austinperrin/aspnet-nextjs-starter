@@ -27,6 +27,8 @@ request when one exists; define the result before choosing a branch name.
 
 - [ ] Run applicable checks and review the results.
 - [ ] Confirm documentation and decisions match the delivered work.
+- [ ] Match each required outcome to implementation and verification evidence,
+  including applicable success, denial, and recovery paths.
 - [ ] Review the phase outcome against its goal and prerequisites.
 
 ## Exit Criteria
@@ -40,6 +42,11 @@ Record the latest review date, current blocker or delivery risk, and next action
 Link reviewed pull requests, check runs, decisions, or other evidence. Explain
 scope changes here. Record the reason for a schedule change on the milestone
 page; update its date and status values in the roadmap schedule.
+
+### Completion Evidence
+
+Link the reviewed implementation, tests, decisions, or check runs supporting
+completion. Explain any limits that remain for the reviewer.
 
 ## Related Documents
 

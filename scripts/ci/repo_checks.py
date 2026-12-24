@@ -1,6 +1,7 @@
 """Repository checks shared by the shell entry points; Python standard library only."""
 
 import argparse
+from datetime import date
 import fnmatch
 import os
 from pathlib import Path
@@ -124,6 +125,139 @@ def check_links(root):
   return errors
 
 
+def markdown_section(text, level, title):
+  """Return a named Markdown section without treating examples as headings."""
+  text = prose(text)
+  marker = '#' * level
+  match = re.search(rf'^ {{0,3}}{marker} {re.escape(title)}[ \t]*$', text, re.M)
+  if not match:
+    return None
+  end = re.search(rf'^ {{0,3}}#{{1,{level}}}\s+', text[match.end():], re.M)
+  return text[match.end():match.end() + end.start()] if end else text[match.end():]
+
+
+def check_roadmap(root):
+  """Check completion evidence and checklists for scheduled phase rows."""
+  schedule = root / 'docs/roadmap/README.md'
+  if not schedule.is_file():
+    return []
+  errors = []
+  parent = None
+  milestones = []
+  seen = set()
+  valid_statuses = {'Planned', 'In Progress', 'Blocked', 'Completed'}
+
+  def check_date(cells, label):
+    parsed = []
+    for index, name in ((6, 'start'), (7, 'end')):
+      try:
+        if not re.fullmatch(r'\d{4}-\d{2}-\d{2}', cells[index]):
+          raise ValueError('invalid date format')
+        parsed.append(date.fromisoformat(cells[index]))
+      except ValueError:
+        errors.append(f'{schedule.relative_to(root)}: completed {label} needs a valid actual {name} date')
+    if len(parsed) == 2 and parsed[0] > parsed[1]:
+      errors.append(f'{schedule.relative_to(root)}: completed {label} starts after it ends')
+
+  def check_checklists(path, content, names, label):
+    for section_name in names:
+      section = markdown_section(content, 2, section_name)
+      boxes = re.findall(r'^[ \t]*[-*][ \t]+\[(.)\](?:[ \t]+(.*))?$', section or '', re.M)
+      if not boxes or any(state not in 'xX' or not item.strip() for state, item in boxes):
+        errors.append(f'{path.relative_to(root)}: completed {label} needs all {section_name} items checked')
+
+  for row in prose(schedule.read_text(encoding='utf-8')).splitlines():
+    if not row.startswith('|'):
+      continue
+    cells = [cell.strip() for cell in row.strip().strip('|').split('|')]
+    if len(cells) != 10:
+      if row.startswith('| [Milestone ') or re.match(r'^\|\s*\|\s*\[Phase ', row):
+        errors.append(f'{schedule.relative_to(root)}: invalid milestone or phase schedule row')
+      continue
+    status = re.sub(r'<[^>]+>', '', cells[9]).strip()
+    milestone = re.fullmatch(r'\[Milestone \d+:[^\]]+\]\(([^)]+)\)', cells[0])
+    if milestone:
+      if status not in valid_statuses:
+        errors.append(f'{schedule.relative_to(root)}: invalid status for {cells[0]}')
+      if status == 'Completed':
+        check_date(cells, cells[0])
+      parent = {'label': cells[0], 'status': status, 'phases': {}, 'numbers': set(),
+                'file': local_target(root, schedule, milestone[1])}
+      milestones.append(parent)
+      continue
+    if cells[0].startswith('[Milestone '):
+      errors.append(f'{schedule.relative_to(root)}: invalid milestone schedule link')
+      parent = None
+      continue
+    if cells[0] or not cells[1].startswith('[Phase '):
+      continue
+    match = re.fullmatch(r'\[Phase (\d+):[^\]]+\]\(([^)]+)\)', cells[1])
+    if not match or parent is None:
+      errors.append(f'{schedule.relative_to(root)}: invalid phase schedule row')
+      continue
+    if status not in valid_statuses:
+      errors.append(f'{schedule.relative_to(root)}: invalid status for {cells[1]}')
+    number, link = match.groups()
+    if number in parent['numbers']:
+      errors.append(f'{schedule.relative_to(root)}: duplicate phase number {number} in {parent["label"]}')
+      continue
+    parent['numbers'].add(number)
+    phase = local_target(root, schedule, link)
+    if phase is None or not phase.is_relative_to(root.resolve()):
+      errors.append(f'{schedule.relative_to(root)}: invalid phase path in {cells[1]}')
+      continue
+    if phase in seen:
+      errors.append(f'{schedule.relative_to(root)}: duplicate phase path in {cells[1]}')
+      continue
+    seen.add(phase)
+    parent['phases'][phase] = number
+    if parent['status'] == 'Completed' and status != 'Completed':
+      errors.append(f"{schedule.relative_to(root)}: completed {parent['label']} has an incomplete phase")
+    if status != 'Completed':
+      continue
+    check_date(cells, cells[1])
+    if not phase.is_file() or phase.is_symlink():
+      errors.append(f'{schedule.relative_to(root)}: completed phase file is missing or invalid: {link}')
+      continue
+    content = phase.read_text(encoding='utf-8')
+    check_checklists(phase, content, ('Development Checklist', 'Review Checklist', 'Exit Criteria'), 'phase')
+    progress = markdown_section(content, 2, 'Progress and Evidence')
+    evidence = markdown_section(progress, 3, 'Completion Evidence') if progress else None
+    def is_evidence(url):
+      parts = urlsplit(url)
+      if parts.scheme or parts.netloc:
+        return parts.scheme in {'http', 'https'} and bool(parts.netloc)
+      target = local_target(root, phase, url)
+      return (target is not None and target.is_relative_to(root.resolve()) and
+              target.is_file() and target not in {phase, schedule.resolve()})
+    if not evidence or not any(is_evidence(url) for url in links(evidence)):
+      errors.append(f'{phase.relative_to(root)}: completed phase needs a linked Completion Evidence item')
+  for milestone in milestones:
+    index = milestone['file']
+    if (index is None or not index.is_relative_to(root.resolve()) or
+        index.name != 'README.md' or not index.is_file()):
+      continue
+    content = index.read_text(encoding='utf-8')
+    section = markdown_section(content, 2, 'Phase Index')
+    if section is None:
+      errors.append(f'{index.relative_to(root)}: milestone needs a Phase Index')
+      continue
+    listed = {}
+    for number, link in re.findall(r'^\|\s*\[Phase (\d+):[^\]]+\]\(([^)]+)\)', section, re.M):
+      target = local_target(root, index, link)
+      if target is None or not target.is_relative_to(root.resolve()):
+        errors.append(f'{index.relative_to(root)}: invalid phase index link: {link}')
+      elif target in listed:
+        errors.append(f'{index.relative_to(root)}: duplicate phase index link: {link}')
+      else:
+        listed[target] = number
+    if not listed or listed != milestone['phases']:
+      errors.append(f'{index.relative_to(root)}: phase index and schedule must list the same phases')
+    if milestone['status'] == 'Completed':
+      check_checklists(index, content, ('Milestone Readiness', 'Milestone Review and Handoff'), 'milestone')
+  return errors
+
+
 def check_docs(root):
   errors = []
   files = list(markdown_files(root))
@@ -193,7 +327,7 @@ def check_docs(root):
   for source in files:
     if source.is_relative_to(root / 'docs') and source.resolve() not in reached:
       errors.append(f'{source.relative_to(root)}: unreachable from documentation hub')
-  return errors
+  return errors + check_roadmap(root)
 
 
 
@@ -248,13 +382,13 @@ def check_repository(root):
 
 def main():
   parser = argparse.ArgumentParser(description=__doc__)
-  parser.add_argument('check', choices=['links', 'docs', 'secrets', 'repository'])
+  parser.add_argument('check', choices=['links', 'docs', 'roadmap', 'secrets', 'repository'])
   args = parser.parse_args()
   if sys.version_info < (3, 9):
     parser.error('Python 3.9 or newer is required')
   root = Path(__file__).resolve().parents[2]
   try:
-    errors = {'links': check_links, 'docs': check_docs,
+    errors = {'links': check_links, 'docs': check_docs, 'roadmap': check_roadmap,
               'secrets': check_secrets, 'repository': check_repository}[args.check](root)
   except (OSError, UnicodeError, ValueError, subprocess.CalledProcessError) as error:
     print(f'Check failed: {error}', file=sys.stderr)

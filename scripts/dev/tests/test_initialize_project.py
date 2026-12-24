@@ -63,10 +63,19 @@ class ProjectInitializationTests(unittest.TestCase):
                  (row.startswith('| [Milestone 1:') or row.startswith('|  | [Phase ')))):
           continue
         cells = [cell.strip() for cell in row.strip().strip('|').split('|')]
+        cells[6] = '2026-12-23'
         cells[7] = '2026-12-23'
         cells[9] = '<span style="color: green;">Completed</span>'
         rows[index] = '| ' + ' | '.join(cells) + ' |\n'
       roadmap.write_text(''.join(rows))
+      phases = self.root / 'docs/roadmap/milestone-1-aspnet-nextjs-starter'
+      milestone = phases / 'README.md'
+      milestone.write_text(milestone.read_text().replace('- [ ]', '- [x]'))
+      for phase in phases.glob('phase-*.md'):
+        content = phase.read_text().replace('- [ ]', '- [x]')
+        phase.write_text(content.replace(
+          'No completion evidence recorded yet.',
+          '[Fixture verification](../../architecture/repository-settings.md)'))
     self.git('add', '.')
     self.git('commit', '-qm', 'test: prepare adopter fixture')
 
@@ -175,6 +184,30 @@ class ProjectInitializationTests(unittest.TestCase):
     self.assertIn('Project milestone already exists', self.helper('finish', check=False).stderr)
     self.assertEqual(baseline.read_text(), '# Existing Project Milestone\n')
 
+  def test_finish_refuses_completed_phase_with_unchecked_work(self):
+    self.prepare_finish()
+    phase = self.root / 'docs/roadmap/milestone-1-aspnet-nextjs-starter/phase-1-starter-identity.md'
+    phase.write_text(phase.read_text().replace('- [x]', '- [ ]', 1))
+    self.git('add', '.')
+    self.git('commit', '-qm', 'test: leave phase work incomplete')
+    result = self.helper('finish', check=False)
+    self.assertNotEqual(result.returncode, 0)
+    self.assertIn('Roadmap completion check failed', result.stderr)
+    self.assertTrue((self.root / 'scripts/dev/initialize-project.py').exists())
+
+  def test_finish_refuses_completed_phase_without_evidence(self):
+    self.prepare_finish()
+    phase = self.root / 'docs/roadmap/milestone-1-aspnet-nextjs-starter/phase-1-starter-identity.md'
+    phase.write_text(phase.read_text().replace(
+      '[Fixture verification](../../architecture/repository-settings.md)',
+      'No completion evidence recorded yet.'))
+    self.git('add', '.')
+    self.git('commit', '-qm', 'test: remove phase completion evidence')
+    result = self.helper('finish', check=False)
+    self.assertNotEqual(result.returncode, 0)
+    self.assertIn('linked Completion Evidence', result.stderr)
+    self.assertTrue((self.root / 'docs/runbooks/initialize-repository.md').exists())
+
   def test_finish_requires_retained_contact_and_owner_confirmation(self):
     self.prepare_finish()
     security = self.root / 'SECURITY.md'
@@ -186,9 +219,14 @@ class ProjectInitializationTests(unittest.TestCase):
                   self.helper('finish', '--retain-source-contact', check=False).stderr)
     preview = self.helper('finish', '--retain-source-contact', '--retain-starter-owner')
     self.assertIn('Would remove:', preview.stdout)
+    self.helper('finish', '--retain-source-contact', '--retain-starter-owner', '--apply')
+    self.assertIn('perrinaustin@gmail.com', security.read_text())
+    self.assertIn('* @austinperrin', owners.read_text())
 
   def test_finish_previews_and_creates_adopter_baselines(self):
     self.prepare_finish()
+    retained = ('docs/standards/git-workflow.md', 'docs/adr/0002-secret-management.md')
+    originals = {name: (self.root / name).read_bytes() for name in retained}
     preview = self.helper('finish')
     self.assertIn('Would remove: docs/runbooks/initialize-repository.md', preview.stdout)
     self.assertTrue((self.root / 'docs/runbooks/initialize-repository.md').exists())
@@ -197,6 +235,8 @@ class ProjectInitializationTests(unittest.TestCase):
     self.assertFalse((self.root / 'docs/architecture/starter-verification.md').exists())
     self.assertFalse((self.root / 'scripts/dev/initialize-project.py').exists())
     self.assertTrue((self.root / 'docs/roadmap/milestone-1-application-baseline.md').exists())
+    for name in retained:
+      self.assertEqual((self.root / name).read_bytes(), originals[name])
     roadmap = (self.root / 'docs/roadmap/README.md').read_text()
     self.assertIn('milestone-1-application-baseline.md', roadmap)
     self.assertNotIn('milestone-1-aspnet-nextjs-starter/', roadmap)

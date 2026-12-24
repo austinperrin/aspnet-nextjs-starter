@@ -117,6 +117,8 @@ below are baseline targets to review and approve in those ADRs.
 
 ## Review Checklist
 
+- [ ] Trace each required outcome to implementation, tests, or a reviewed
+  decision; record any approved deviations and verification limits.
 - [ ] Run applicable checks and review the results.
 - [ ] Confirm documentation and decisions match the delivered work.
 - [ ] Review the phase outcome against its goal and prerequisites.
@@ -130,6 +132,10 @@ below are baseline targets to review and approve in those ADRs.
 
 See the [roadmap schedule](../README.md#schedule) for status and dates. Record
 reviewed changes, blockers, and verification evidence here as work proceeds.
+
+### Completion Evidence
+
+No completion evidence recorded yet.
 
 ## Related Documents
 
