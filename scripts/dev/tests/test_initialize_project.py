@@ -73,9 +73,12 @@ class ProjectInitializationTests(unittest.TestCase):
       milestone.write_text(milestone.read_text().replace('- [ ]', '- [x]'))
       for phase in phases.glob('phase-*.md'):
         content = phase.read_text().replace('- [ ]', '- [x]')
-        phase.write_text(content.replace(
-          'No completion evidence recorded yet.',
-          '[Fixture verification](../../architecture/repository-settings.md)'))
+        before, heading, section = content.partition('### Completion Evidence\n')
+        self.assertTrue(heading, f'Missing completion evidence section: {phase.name}')
+        _, next_heading, after = section.partition('\n## ')
+        self.assertTrue(next_heading, f'Missing section after completion evidence: {phase.name}')
+        phase.write_text(before + heading + '\n[Fixture verification]'
+                         '(../../architecture/repository-settings.md)\n' + next_heading + after)
     self.git('add', '.')
     self.git('commit', '-qm', 'test: prepare adopter fixture')
 
