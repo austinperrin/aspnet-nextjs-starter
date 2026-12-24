@@ -38,6 +38,8 @@ below are baseline targets to review and approve in those ADRs.
 - [ ] Limit consecutive failures for each account authenticator to at most 100
   across time windows; disable the affected authenticator until independently
   verified recovery or rebinding. Test concurrent attempts and counter resets.
+- [ ] Reset the failure count only after successful authentication at an
+  appropriate assurance level, and verify the limit survives process restarts.
 
 ### Account lifecycle
 
@@ -78,16 +80,24 @@ below are baseline targets to review and approve in those ADRs.
   to enrollment until a factor is established.
 - [ ] Allow an optional account with no enrolled factor to use password-only access;
   do not treat email verification or password re-entry as MFA assurance.
+- [ ] Once an optional account enrolls a factor, require it at later sign-in and
+  for applicable sensitive actions. Reevaluate access when role assignments,
+  privileged status, or factor availability changes.
 - [ ] Add authenticator enrollment, challenge, reauthentication, and factor removal safeguards.
 - [ ] Support TOTP enrollment, sign-in challenges, and reauthentication. Protect
   authenticator secrets with versioned keys delivered through the approved secret
   boundary; verify rotation and failure on missing or invalid key material.
+- [ ] Use distinct factor-encryption and session-signing keys; test factor access
+  and key rotation without exposing key material or authenticator secrets.
 - [ ] Add passkey enrollment, authentication, reauthentication, and factor management.
 - [ ] Require user verification for passkeys used as a second factor; verify
-  origin, challenge, and cross-origin handling in the approved implementation.
+  origin, relying-party ID, challenge, and cross-origin handling in the approved
+  implementation.
 - [ ] Add single-use recovery codes, replacement, failure limits, and corresponding notifications.
 - [ ] Store only hashes of project-owned recovery codes; consume each code once
   under concurrent requests and enforce a persistent account failure limit.
+- [ ] Generate saved recovery codes with at least 128 bits of randomness; issue a
+  replacement and notify the account owner when a saved code is used.
 - [ ] Provide an independently verified account recovery or factor-rebinding procedure.
 - [ ] Prevent password reset or email ownership alone from removing or satisfying
   MFA. Require independently verified recovery when all usable factors are lost.
@@ -125,6 +135,9 @@ below are baseline targets to review and approve in those ADRs.
 - [ ] Test MFA enrollment, authentication, recovery, factor removal, and concurrent failures.
 - [ ] Test restricted enrollment, optional password-only access, passkey user
   verification, recovery-code single use, factor rotation, and recovery after lockout.
+- [ ] Test that enrolled optional factors are required, failure counts survive
+  restarts and reset only after eligible success, and recovery-code use issues
+  a replacement and notification.
 - [ ] Test permitted and denied administrator operations, filtering, grants, and lockout safeguards.
 - [ ] Test stale or changed grants, role requirements, suspension, and factor
   changes against existing sessions; verify unauthorized actors cannot change grants.

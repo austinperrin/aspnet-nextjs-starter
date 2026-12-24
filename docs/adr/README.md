@@ -22,6 +22,7 @@ define their structure, numbering, review, and status lifecycle.
 | [ADR-0004](0004-release-versioning.md) | Release Versioning | Proposed | 2026-11-09 | Compare release identifiers and leave the policy and implementation to the project. |
 | [ADR-0005](0005-aspnet-nextjs-application-baseline.md) | ASP.NET Core and Next.js Application Baseline | Proposed | 2026-12-23 | Evaluate runtime, service, data, and browser boundaries for the application baseline. |
 | [ADR-0006](0006-identity-and-authorization.md) | Identity and Authorization | Proposed | 2026-12-23 | Evaluate the account model, lifecycle, authorization, and management boundaries. |
+| [ADR-0007](0007-account-security-and-mfa.md) | Account Security and MFA | Proposed | 2026-12-23 | Evaluate password, session, MFA, recovery, and security-event policy. |
 
 ## Create a Record
 

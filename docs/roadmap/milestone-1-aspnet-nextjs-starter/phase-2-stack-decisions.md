@@ -74,8 +74,9 @@ identity, adoption path, and milestone requirements. Follow the
 See the [roadmap schedule](../README.md#schedule) for status and dates. Record
 reviewed changes, blockers, and verification evidence here as work proceeds. The
 application-baseline proposal is [ADR-0005](../../adr/0005-aspnet-nextjs-application-baseline.md),
-and the identity proposal is [ADR-0006](../../adr/0006-identity-and-authorization.md).
-Their outcomes and the remaining security and operational choices are open.
+the identity proposal is [ADR-0006](../../adr/0006-identity-and-authorization.md),
+and the account-security proposal is [ADR-0007](../../adr/0007-account-security-and-mfa.md).
+Their outcomes and the remaining authentication and operational choices are open.
 
 ### Completion Evidence
 
