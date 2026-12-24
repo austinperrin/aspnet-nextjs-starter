@@ -27,11 +27,11 @@ identity, adoption path, and milestone requirements. Follow the
 
 ### Identity, authorization, and operations
 
-- [ ] Draft a Proposed application-baseline ADR covering supported runtimes,
+- [x] Draft a Proposed application-baseline ADR covering supported runtimes,
   service boundaries, PostgreSQL, dependencies, browser-to-API access, and local setup.
-- [ ] Draft a Proposed identity and authorization ADR covering the account model,
+- [x] Draft a Proposed identity and authorization ADR covering the account model,
   account states, role and permission model, attribute policy, and management boundaries.
-- [ ] Draft a Proposed account-security ADR covering password policy, sessions,
+- [x] Draft a Proposed account-security ADR covering password policy, sessions,
   reauthentication, MFA, recovery, audit, and the baseline targets in Phase 4.
 - [ ] Draft a Proposed authentication-implementation ADR covering package and
   route ownership, shared limits, trusted proxies, factor storage, and recovery.
@@ -75,8 +75,10 @@ See the [roadmap schedule](../README.md#schedule) for status and dates. Record
 reviewed changes, blockers, and verification evidence here as work proceeds. The
 application-baseline proposal is [ADR-0005](../../adr/0005-aspnet-nextjs-application-baseline.md),
 the identity proposal is [ADR-0006](../../adr/0006-identity-and-authorization.md),
-and the account-security proposal is [ADR-0007](../../adr/0007-account-security-and-mfa.md).
-Their outcomes and the remaining authentication and operational choices are open.
+the account-security proposal is [ADR-0007](../../adr/0007-account-security-and-mfa.md),
+and the authentication implementation proposal is
+[ADR-0008](../../adr/0008-account-authentication-implementation.md). Their
+outcomes and the remaining operational choices are open.
 
 ### Completion Evidence
 

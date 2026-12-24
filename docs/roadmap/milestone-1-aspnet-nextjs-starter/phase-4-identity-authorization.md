@@ -34,6 +34,11 @@ below are baseline targets to review and approve in those ADRs.
 - [ ] Add trusted client-address handling and shared request limits for sensitive account actions.
 - [ ] Trust forwarded client addresses only from configured proxies. Verify a direct
   client cannot choose its limit key through a forwarded header.
+- [ ] Verify forwarded chains use the nearest untrusted address from the right
+  after trusted peers, including multiple proxies and malformed or untrusted input.
+- [ ] Apply action limits to registration, verification, sign-in, recovery, and
+  MFA challenges across workers. Test account and address limits separately,
+  concurrent requests, shared-state failure, and limit expiry.
 - [ ] Enforce persistent authenticator failure limits and test concurrent attempts.
 - [ ] Limit consecutive failures for each account authenticator to at most 100
   across time windows; disable the affected authenticator until independently
@@ -90,6 +95,8 @@ below are baseline targets to review and approve in those ADRs.
 - [ ] Use distinct factor-encryption and session-signing keys; test factor access
   and key rotation without exposing key material or authenticator secrets.
 - [ ] Add passkey enrollment, authentication, reauthentication, and factor management.
+- [ ] Limit passkeys to the approved second-factor and confirmation flows; verify
+  no alternate passwordless or package-provided route bypasses those boundaries.
 - [ ] Require user verification for passkeys used as a second factor; verify
   origin, relying-party ID, challenge, and cross-origin handling in the approved
   implementation.
@@ -143,6 +150,9 @@ below are baseline targets to review and approve in those ADRs.
   changes against existing sessions; verify unauthorized actors cannot change grants.
 - [ ] Run persistence and concurrency cases against isolated PostgreSQL resources.
 - [ ] Verify every public account action has one approved path without bypassing assurance checks.
+- [ ] Inventory exposed account and factor routes, including library-provided
+  endpoints; test that alternate routes cannot bypass eligibility, MFA, recovery
+  code storage, request limits, or the persistent authenticator failure ceiling.
 
 ## Review Checklist
 

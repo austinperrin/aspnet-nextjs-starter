@@ -1,0 +1,142 @@
+# ADR-0008: Account Authentication Implementation
+
+[Docs](../README.md) > [ADR](README.md) > ADR-0008
+
+* **Status**: Proposed
+* **Date**: 2026-12-23
+* **Authors**: Repository maintainers
+* **Deciders**: Repository maintainers
+
+## 1. Context and Problem Statement
+
+The application needs a single, reviewable owner for each local account and
+factor flow, with consistent session, account-state, authorization, and abuse
+controls. The [identity proposal](0006-identity-and-authorization.md) describes
+account boundaries; the [security proposal](0007-account-security-and-mfa.md)
+describes policy targets. Both remain Proposed. This record evaluates how an
+implementation could meet them without selecting packages, routes, or providers.
+
+External identity providers, automatic account linking, and production mail
+providers remain adopter choices. The [roadmap](../roadmap/README.md) tracks the
+required behaviors and verification before account routes are enabled.
+
+## 2. Decision Drivers
+
+- Provide one approved path for each account action without bypass routes.
+- Preserve email-first registration, verified-address and account-state rules,
+  role eligibility, session revocation, and generic public responses.
+- Meet MFA, factor storage, recovery, and confirmation targets across workers.
+- Enforce shared action limits and a separate persistent authenticator failure ceiling.
+- Trust client-address headers only from explicitly configured proxies.
+- Review package support, licenses, advisories, upgrade risk, and integration tests.
+
+## 3. Considered Options
+
+### Account-Flow Ownership
+
+| Option | Use case | Pros | Cons and responsibilities |
+| :--- | :--- | :--- | :--- |
+| ASP.NET Core Identity primitives with a curated application API | Framework account capabilities combined with project-specific flows | Can reuse framework identity integration while giving each public route an explicit owner | Requires proving custom flows and every exposed framework capability meet account, session, MFA, and recovery targets. |
+| Project-owned account flows using lower-level framework primitives | Requirements not met by a suitable account package | Direct control over routes and lifecycle | The project owns credential, token, recovery, session, and security regression work. |
+| An external identity platform | Projects with an existing provider and operational support | May delegate authentication and factor management | Adds provider and availability dependencies and needs a reviewed mapping to local account and authorization requirements. |
+
+Options can combine maintained primitives with project-owned endpoints; identify
+one owner and one public path per action. Microsoft documents that the
+[Identity API endpoint set](https://learn.microsoft.com/en-us/aspnet/core/security/authentication/identity-api-authorization?view=aspnetcore-10.0)
+includes a registration endpoint accepting email and password. The email-first
+target in the roadmap instead defers the first password until the recipient uses a
+setup link. Any candidate must demonstrate how its exposed routes satisfy that
+target without leaving an alternate registration or credential-attachment path.
+
+### Factor and Recovery Integration
+
+| Option | Use case | Pros | Cons and responsibilities |
+| :--- | :--- | :--- | :--- |
+| Framework or library factor capabilities with reviewed application integration | A maintained implementation supports the required flows | Can reduce protocol and factor integration work | Verify factor storage, allowed routes, recovery behavior, and upgrades against the policy; defaults are not proof of compliance. |
+| Project-owned factor and recovery integration using maintained primitives | Existing capabilities do not meet required storage or lifecycle behavior | Can support explicit boundaries and testable persistence | Adds security-sensitive integration and ongoing review; avoid overlapping factor owners. |
+| External factor service | An existing provider supplies the required assurance | Delegates parts of factor operation | Requires provider integration, availability and recovery planning, and local eligibility checks. |
+
+Microsoft documents [Identity passkey support](https://learn.microsoft.com/en-us/aspnet/core/security/authentication/passkeys?view=aspnetcore-10.0)
+for authentication scenarios. Evaluate whether a candidate supports the
+roadmap requirements for second-factor and confirmation flows, including user
+verification and protected challenge state. Do not expose passwordless or
+other alternate sign-in paths unless a reviewed decision changes the baseline.
+Prove that TOTP storage, key rotation, hash-only recovery codes, single-use
+consumption, and independent recovery meet the security decision before use.
+
+### Abuse-Control Ownership
+
+| Option | Use case | Pros | Cons and responsibilities |
+| :--- | :--- | :--- | :--- |
+| Application controls backed by shared state | Multiple API workers need consistent action limits | Can apply account and client-address policies across workers | Requires atomicity, capacity and expiry planning, failure handling, and operational ownership. |
+| Gateway controls plus application account limits | A deployment has an identity-aware edge | Can limit traffic before it reaches the application | Address-based edge controls do not replace account-key limits or a persistent authenticator failure ceiling. |
+| In-process controls only | A single-process development environment | Simple local setup | State may not be shared or survive restarts; it cannot by itself demonstrate the multi-worker and persistent targets. |
+
+These approaches can be combined. Evaluate the
+[ASP.NET Core rate-limiting middleware](https://learn.microsoft.com/en-us/aspnet/core/performance/rate-limit?view=aspnetcore-10.0)
+alongside any shared-state implementation. Demonstrate behavior across workers
+and during state-store failures; do not assume a time-window limiter enforces
+the separate consecutive authenticator failure ceiling.
+
+### Trusted Client Addresses
+
+Review configured proxy peers and forwarded-header handling for the intended
+deployment boundary. The target is to select the nearest untrusted address from
+the right of the forwarded chain after trusted peers, and to prevent direct
+clients from choosing their own limit key. Test multiple proxy hops, malformed
+input, direct requests, and absent configuration. Microsoft's
+[proxy configuration guidance](https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/proxy-load-balancer?view=aspnetcore-10.0)
+describes trusted proxy configuration; deployment configuration and tests must
+establish the actual trust boundary.
+
+### Flow and Route Inventory
+
+Before approving an implementation, assign ownership and verification for each
+of the following. A package capability is not automatically an approved route.
+
+| Flow | Review target |
+| :--- | :--- |
+| Registration and verification | Email-first setup, generic responses, expiring single-use links, no existing-account overwrite, and safe concurrent completion. |
+| Sign-in and sign-out | One approved password path, account and role eligibility, MFA gating, session limits, and revocation. |
+| Password reset and account claim | Generic responses; reset only for eligible local credentials; separate time-limited claim for explicitly claimable accounts. |
+| Personal confirmation and grants | Single-use personal confirmation and a bounded session-scoped grant window with current authorization checks. |
+| Factor enrollment and removal | Restricted enrollment where required, recent confirmation, last-factor safeguards, and affected-session revocation. |
+| Recovery codes and total factor loss | Hash-only single-use codes, failure limits, replacement and notification, and independently verified recovery. |
+| Mail and public responses | Local test capture, configurable delivery boundary, generic account responses, and isolated test resources. |
+
+## 4. Decision Outcome
+
+**Pending.** Record the selected account and factor components, route ownership,
+shared limit and persistent-counter design, proxy trust, factor and recovery
+storage, and mail boundaries after feasibility and dependency review. Explain
+declined alternatives and any approved changes to the roadmap targets.
+
+## 5. Consequences and Trade-offs
+
+- **Expected benefits**: Pending the selected components and boundaries.
+- **Accepted costs and risks**: Pending, including custom integration, dependency
+  upgrades, shared-service availability, and security-sensitive route maintenance.
+- **Reconsideration triggers**: A bypass, an unsupported integration, failure to
+  meet recovery or concurrency requirements, or a changed client boundary.
+
+## 6. Implementation and Verification
+
+Repository maintainers must approve the decision and complete the
+[dependency review](../standards/dependencies.md) before introducing selected
+packages. Assess candidate versions, licenses, transitive dependencies, advisories,
+support windows, and maintenance. Record feasibility evidence separately from
+finished application tests; this proposal does not claim any candidate meets the
+targets.
+
+The [roadmap](../roadmap/README.md) tracks PostgreSQL-backed and multi-worker
+verification, route inventory and bypass checks, proxy trust, factor and key
+handling, recovery, session behavior, and automated browser journeys. Test both
+successful paths and denial, expiry, concurrency, and service-failure cases.
+
+## Related Documents
+
+- [Architecture Decision Records (ADRs) index](README.md) - Decision history.
+- [Identity and authorization](0006-identity-and-authorization.md) - Account and management boundaries.
+- [Account security and MFA](0007-account-security-and-mfa.md) - Proposed security policy.
+- [Secret management](0002-secret-management.md) - Pending secret-delivery decision.
+- [Roadmap](../roadmap/README.md) - Application outcomes and delivery progress.
