@@ -40,10 +40,16 @@ implementation begins.
 - [ ] Verify missing configuration or inaccessible required secrets fail with clear errors.
 - [ ] Verify isolated test values cannot be mistaken for production configuration.
 - [ ] Verify a local secret-delivery path supplies the database credential and
-  application signing material without tracked credentials; record the approved
+  application protection material without tracked credentials; record the approved
   manager, access scope, and delivery boundary.
 - [ ] Verify an authorized local identity can read only its intended secret,
-  restart preserves required signing material, and missing access stops startup.
+  restart preserves required protection material, and missing access stops startup.
+- [ ] If ASP.NET Core Data Protection is used, verify key-ring persistence,
+  protection at rest, application isolation, and intended sharing across instances.
+  Test restart and rotation without silently invalidating supported sessions.
+- [ ] Verify scoped manager access and denial, safe failure on missing values or
+  manager outage, and fork-safe CI with isolated test values. If credentials can
+  expire, test the approved renewal or connection-replacement behavior.
 - [ ] Document and test rotation and an adopter's reviewed replacement path for
   the selected secret manager; use isolated values for CI.
 - [ ] Add backend build, formatting or lint, and test commands using approved tools.

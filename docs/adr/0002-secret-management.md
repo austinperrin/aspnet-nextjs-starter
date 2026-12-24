@@ -56,6 +56,49 @@ For supporting guidance, see [OWASP Secrets Management](https://cheatsheetseries
 [GitHub Actions secrets](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets)
 illustrates platform storage and delivery for CI; it is an example, not a selected provider.
 
+### Candidate for the Application Baseline
+
+For review, evaluate [OpenBao](https://openbao.org/) as a self-hostable local
+manager and reference integration. Its [agent template capability](https://openbao.org/docs/agent-and-proxy/agent/template/)
+can render authorized values to a restricted runtime file outside the repository.
+Compare this path with environment injection and application retrieval through a
+manager adapter. These delivery methods can use different secret sources; none is
+approved by this proposal.
+
+Evaluate the following contract for the local reference and an adopter's reviewed
+replacement. Confirm a working integration before calling local setup complete:
+
+- Give each developer or workload scoped access without a shared, long-lived
+  bootstrap credential in the repository. Document authorization, revocation,
+  audit, and manager recovery responsibilities.
+- Supply the PostgreSQL credential and factor-protection material through the
+  approved boundary. Keep live values out of Git, images, command arguments,
+  project-local credential files, logs, and diagnostic output.
+- If an agent renders a runtime file, restrict access, keep it outside the
+  repository, prefer memory-backed storage where available, and define its
+  cleanup, refresh, and failure behavior. The application still handles values
+  in memory and needs safe logging and diagnostics.
+- Use disposable, isolated values in baseline CI without requiring manager or
+  organization access from fork pull requests. Test values must not become a
+  production fallback.
+- Stop startup with a safe diagnostic when required identity, authorization,
+  delivery, or secret validation fails. Define outage behavior for an already
+  running instance and test credential rotation. If database credentials expire,
+  establish renewal or connection replacement before relying on them.
+
+ASP.NET Core may use Data Protection to protect authentication cookies and other
+payloads. Review persistence and sharing of its key ring separately from the
+factor-encryption key and database credential. Microsoft documents that an
+explicit persistence location can disable automatic at-rest key encryption; see
+the [Data Protection key-storage guidance](https://learn.microsoft.com/en-us/aspnet/core/security/data-protection/implementation/key-storage-providers?view=aspnetcore-10.0).
+Select and test persistence, protection at rest, access scope, backup, rotation,
+and multi-instance behavior before relying on the key ring. A stable scalar
+signing secret is not a substitute for establishing those requirements.
+
+Review a replacement against the same scoped-access, audit, rotation, protected
+transport and storage, local usability, and deployment requirements. A generic
+interface or CI test values alone do not establish a working manager integration.
+
 ## 4. Decision Outcome
 
 **Pending.** Complete the following for the project. Mark an environment

@@ -57,7 +57,7 @@ or password re-entry alone does not provide MFA assurance.
 The roadmap calls for TOTP and passkeys as supported factors, plus single-use
 recovery codes. Review user verification, challenge, origin, and relying-party
 ID checks for passkeys. TOTP secrets need versioned encryption keys from the
-approved secret boundary, distinct from session-signing material. Review key
+approved secret boundary, distinct from session-protection material. Review key
 rotation and failure when required material is unavailable.
 
 Saved recovery-code targets are at least 128 bits of randomness, hash-only

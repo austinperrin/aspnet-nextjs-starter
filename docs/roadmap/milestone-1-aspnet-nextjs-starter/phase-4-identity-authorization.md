@@ -92,8 +92,8 @@ below are baseline targets to review and approve in those ADRs.
 - [ ] Support TOTP enrollment, sign-in challenges, and reauthentication. Protect
   authenticator secrets with versioned keys delivered through the approved secret
   boundary; verify rotation and failure on missing or invalid key material.
-- [ ] Use distinct factor-encryption and session-signing keys; test factor access
-  and key rotation without exposing key material or authenticator secrets.
+- [ ] Use distinct factor-encryption keys and session-protection key material;
+  test factor access and key rotation without exposing keys or authenticator secrets.
 - [ ] Add passkey enrollment, authentication, reauthentication, and factor management.
 - [ ] Limit passkeys to the approved second-factor and confirmation flows; verify
   no alternate passwordless or package-provided route bypasses those boundaries.
