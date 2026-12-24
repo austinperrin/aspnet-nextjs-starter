@@ -56,7 +56,7 @@ and its initialization changes are reviewed and merged. Review the
 
 ## Review Checklist
 
-- [ ] Trace each required outcome to implementation, tests, or a reviewed
+- [x] Trace each required outcome to implementation, tests, or a reviewed
   decision; record any approved deviations and verification limits.
 - [x] Inspect starter identity and links and preserve required attribution.
 - [x] Run documentation, link, initializer, and applicable repository checks.
@@ -69,7 +69,7 @@ and its initialization changes are reviewed and merged. Review the
   and verification gaps are recorded.
 - [x] The adopter setup can be previewed, and cleanup is gated until the starter
   baseline is complete.
-- [ ] The remaining application and adopter requirements are ready for the
+- [x] The remaining application and adopter requirements are ready for the
   implementation decisions in Phase 2.
 
 ## Progress and Evidence
@@ -98,12 +98,23 @@ implementation and verification tasks. The backend phase now names the optional
 role examples and their default and repeatability behavior. Application, identity,
 security, authentication, and secret-delivery decisions remain for Phase 2.
 
-See the [roadmap schedule](../README.md#schedule) for status and dates. The actual
-start date is pending the first phase commit. Maintainer review and handoff remain open.
+The requirements coverage table identifies the owning phase and planned
+verification for each application outcome. Those links describe future work;
+they do not establish implemented behavior or approved architecture decisions.
+Phase 2 must resolve the listed decisions and review the later checklists before
+dependent implementation starts. See the [roadmap schedule](../README.md#schedule)
+for status and dates. The phase remains in progress until its delivery PR merges.
 
 ### Completion Evidence
 
-No completion evidence recorded yet.
+- [Initialization PR #1](https://github.com/austinperrin/aspnet-nextjs-starter/pull/1)
+  established the repository identity and foundation; its merged checks are
+  linked above.
+- [Phase 1 handoff commit](https://github.com/austinperrin/aspnet-nextjs-starter/commit/b69e108)
+  records the requirements coverage, initializer tests, and roadmap completion
+  checks. The local repository suite passed; optional integrations requiring
+  unavailable external tools were skipped. Hosted checks and the phase delivery
+  PR remain to be reviewed.
 
 ## Related Documents
 
