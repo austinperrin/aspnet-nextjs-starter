@@ -56,9 +56,10 @@ record exists before it is created.
 
 The repository foundation and initialization were merged in
 [PR #1](https://github.com/austinperrin/aspnet-nextjs-starter/pull/1). Phase 1
-is reviewing the starter identity, repository controls, and adopter setup on a
-new branch. The repository contains no application baseline yet. Phase estimates
-and delivery targets are not committed.
+reviewed the starter identity, repository controls, and adopter setup in
+[PR #2](https://github.com/austinperrin/aspnet-nextjs-starter/pull/2). Phase 2
+is preparing application and operational decisions. The repository contains no
+application baseline yet. Phase estimates and delivery targets are not committed.
 
 Automated browser journeys are included during development so they can verify
 delivered behavior before adoption.
