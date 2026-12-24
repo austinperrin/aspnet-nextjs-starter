@@ -31,6 +31,10 @@ Common prefixes include:
 | `refactor/` | Code refactoring without behavior changes | `refactor/simplify-router` |
 | `chore/` | Tooling, dependencies, or maintenance | `chore/bump-actions-versions` |
 
+For roadmap work, include the milestone and, when applicable, phase after the
+category prefix. For example, use `feat/m2-p1-user-profiles` for Milestone 2,
+Phase 1, or `feat/m2-reporting` for milestone-wide work.
+
 ---
 
 ## Commit Standards (Conventional Commits v1.0.0)

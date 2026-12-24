@@ -28,6 +28,10 @@ implementation begins.
 - [ ] Add required baseline role provisioning and separate optional example-role provisioning.
 - [ ] Require exactly one default role and provide four optional permission-free
   example roles; do not assign product permissions through those examples.
+- [ ] Provide Viewer, Contributor, Manager, and System Administrator as optional
+  examples. When no default exists, provision Viewer as the default; repeat setup
+  without changing existing roles or permissions. The System Administrator role
+  alone must not grant superuser status.
 - [ ] Verify clean database creation, migration, account creation, and bootstrap.
 
 ### Configuration and verification
@@ -51,6 +55,8 @@ implementation begins.
 
 ## Review Checklist
 
+- [ ] Trace each required outcome to implementation, tests, or a reviewed
+  decision; record any approved deviations and verification limits.
 - [ ] Run applicable checks and review the results.
 - [ ] Confirm documentation and decisions match the delivered work.
 - [ ] Review the phase outcome against its goal and prerequisites.
@@ -64,6 +70,10 @@ implementation begins.
 
 See the [roadmap schedule](../README.md#schedule) for status and dates. Record
 reviewed changes, blockers, and verification evidence here as work proceeds.
+
+### Completion Evidence
+
+No completion evidence recorded yet.
 
 ## Related Documents
 

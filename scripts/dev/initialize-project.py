@@ -232,6 +232,11 @@ def finish_plan(setup_date, retain_source_contact=False, retain_starter_owner=Fa
   if any(sum(row.startswith(f'|  | [Phase {number}:') for row in phase_rows) != 1
          for number in range(1, 8)):
     raise ValueError('The milestone phases changed; review them manually.')
+  roadmap_check = subprocess.run(
+    [sys.executable, str(ROOT / 'scripts/ci/repo_checks.py'), 'roadmap'],
+    cwd=ROOT, capture_output=True, text=True, check=False)
+  if roadmap_check.returncode:
+    raise ValueError(f'Roadmap completion check failed:\n{roadmap_check.stdout}{roadmap_check.stderr}')
   foundation_row = ('| [Milestone 0: Repository foundation](milestone-0-repository-foundation.md) '
                     f'|  | Repository maintainers | 5–9 weeks | Not recorded | Not recorded | {setup_date} '
                     f'| {setup_date} | Not measured | <span style="color: green;">Completed</span> |\n')

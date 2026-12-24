@@ -42,6 +42,7 @@ changing Git settings. The tests create temporary repositories and fixtures.
 | Links | Checks local Markdown link and image destinations, explicit reference definitions, and Markdown heading fragments; rejects destinations that resolve outside the repository |
 | Structure | Requires one ATX top-level heading, sequential heading levels, and closed fenced blocks with a language |
 | Documentation navigation | Checks category and document registration, leaf breadcrumbs, Related Documents links, and reachability from the documentation hub under `docs/` |
+| Roadmap completion | Checks scheduled phase/index alignment, valid statuses and actual dates for completed items, completed phase and milestone checklists, and linked phase completion evidence |
 | Root policies | Checks repository-home breadcrumbs and Related Documents links in CONTRIBUTING, SECURITY, and CODE_OF_CONDUCT |
 
 The Python implementation in [`repo_checks.py`](../../scripts/ci/repo_checks.py)
@@ -100,6 +101,13 @@ technical accuracy of the text. The documentation agent file is exempt from leaf
 breadcrumb and related-link checks, but must remain registered and reachable.
 Manual review remains responsible for the full
 [documentation standard](../standards/documentation.md).
+
+The roadmap check applies to phase rows in `docs/roadmap/README.md` and their
+multi-phase milestone indexes. It checks whether required items are marked and
+whether a completion-evidence link exists. It cannot verify that a link proves
+the associated requirement, that the checklist includes every intended outcome,
+or that the linked implementation and tests are correct. Review those manually
+using the [roadmap delivery rules](../roadmap/README.md#delivery-rules).
 
 ## Related Documents
 

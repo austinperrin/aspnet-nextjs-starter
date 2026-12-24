@@ -190,8 +190,9 @@ follow the [roadmap](../roadmap/README.md) for their status.
     record, and the detailed Milestone 1 planning pages. It updates incoming
     links and creates completed Milestone 0
     and Milestone 1 records. The starter retains these files for future adopters.
-    The helper checks that the copied milestones and phases are complete;
-    their work is already done in the starter. Make project changes before or after
+    The helper checks that the copied milestones and phases are complete, including
+    their required checklists and linked completion evidence; their work is already
+    done in the starter. Make project changes before or after
     initialization as needed. Wait until after cleanup to edit roadmap files that
     the helper replaces or removes. The helper refuses uncommitted changes to those
     roadmap files and other removal candidates, and stops if it finds unexpected

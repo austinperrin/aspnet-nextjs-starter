@@ -21,6 +21,136 @@ def load_module(name, path):
 checks = load_module('repo_checks', ROOT / 'scripts/ci/repo_checks.py')
 
 
+class RoadmapCompletionTests(unittest.TestCase):
+  def setUp(self):
+    self.temporary = tempfile.TemporaryDirectory(prefix='roadmap-completion-')
+    self.addCleanup(self.temporary.cleanup)
+    self.root = Path(self.temporary.name).resolve()
+    self.folder = self.root / 'docs/roadmap/milestone-1-example'
+    self.folder.mkdir(parents=True)
+    self.schedule = self.root / 'docs/roadmap/README.md'
+    self.phase = self.folder / 'phase-1-example.md'
+    self.milestone = self.folder / 'README.md'
+    self.milestone.write_text(
+      '# Milestone\n\n## Milestone Readiness\n\n- [x] Ready\n\n## Phase Index\n\n'
+      '| Phase | Outcome |\n| :--- | :--- |\n'
+      '| [Phase 1: Example](phase-1-example.md) | Example |\n'
+      '\n## Milestone Review and Handoff\n\n- [x] Reviewed\n')
+
+  def write_schedule(self, phase_status='Completed', milestone_status='In Progress',
+                     end_date='2026-12-23', start_date='2026-12-23'):
+    self.schedule.write_text(
+      '| Milestone | Phase | Owner | Estimate | Planned Start | Planned End | Actual Start | Actual End | Variance | Status |\n'
+      f'| [Milestone 1: Example](milestone-1-example/README.md) | | Owner | TBD | TBD | TBD | 2026-12-23 | 2026-12-23 | TBD | {milestone_status} |\n'
+      f'| | [Phase 1: Example](milestone-1-example/phase-1-example.md) | Owner | TBD | TBD | TBD | {start_date} | {end_date} | TBD | {phase_status} |\n')
+
+  def write_phase(self, development='- [x] Implement outcome', review='- [x] Review outcome',
+                  exit_criteria='- [x] Verify outcome', evidence='[Pull request](https://example.com/pull/1)'):
+    self.phase.write_text(
+      '# Example\n\n## Development Checklist\n\n' + development +
+      '\n\n## Review Checklist\n\n' + review +
+      '\n\n## Exit Criteria\n\n' + exit_criteria +
+      '\n\n## Progress and Evidence\n\n### Completion Evidence\n\n' + evidence + '\n')
+
+  def test_planned_phase_allows_open_tasks_and_no_evidence(self):
+    self.write_schedule(phase_status='Planned', end_date='TBD')
+    self.write_phase(development='- [ ] Implement outcome', evidence='Not recorded.')
+    self.assertEqual(checks.check_roadmap(self.root), [])
+
+  def test_completed_phase_requires_checked_sections_and_specific_evidence(self):
+    self.write_schedule()
+    for section, value in [('development', '- [ ] Implement outcome'),
+                           ('development', '- [x] Implement outcome\n- [ ]'),
+                           ('development', '- [x] Implement outcome\n- [?] Unclear'),
+                           ('development', '- [x] Implement outcome\n- [x]'),
+                           ('review', '- [ ] Review outcome'),
+                           ('exit_criteria', '- [ ] Verify outcome'),
+                           ('evidence', '[Schedule](../README.md#schedule)')]:
+      with self.subTest(section=section):
+        self.write_phase(**{section: value})
+        self.assertTrue(checks.check_roadmap(self.root))
+
+  def test_completed_phase_accepts_linked_evidence_and_ignores_examples(self):
+    self.write_schedule(milestone_status='Completed')
+    self.write_phase(development='- [x] Implement outcome\n\n```text\n- [ ] Example\n```\n<!-- - [ ] Example -->')
+    self.assertEqual(checks.check_roadmap(self.root), [])
+
+  def test_completed_phase_requires_real_end_date(self):
+    self.write_schedule(end_date='2026-02-30')
+    self.write_phase()
+    self.assertTrue(any('valid actual end date' in error
+                        for error in checks.check_roadmap(self.root)))
+
+  def test_completed_phase_requires_start_date_before_end_date(self):
+    self.write_schedule(start_date='TBD')
+    self.write_phase()
+    self.assertTrue(any('valid actual start date' in error
+                        for error in checks.check_roadmap(self.root)))
+    self.write_schedule(start_date='2026-12-24')
+    self.assertTrue(any('starts after it ends' in error
+                        for error in checks.check_roadmap(self.root)))
+
+  def test_completed_milestone_cannot_have_incomplete_phase(self):
+    self.write_schedule(phase_status='In Progress', milestone_status='Completed')
+    self.write_phase()
+    self.assertTrue(any('incomplete phase' in error for error in checks.check_roadmap(self.root)))
+
+  def test_phase_index_and_schedule_must_match(self):
+    self.write_schedule(phase_status='Planned', end_date='TBD')
+    self.write_phase(development='- [ ] Implement outcome', evidence='Not recorded.')
+    self.milestone.write_text('# Milestone\n\n## Phase Index\n\n')
+    self.assertTrue(any('same phases' in error for error in checks.check_roadmap(self.root)))
+    self.milestone.write_text('# Milestone\n')
+    self.assertTrue(any('Phase Index' in error for error in checks.check_roadmap(self.root)))
+
+  def test_removed_or_malformed_phase_row_cannot_bypass_index(self):
+    self.write_schedule(milestone_status='Completed')
+    self.write_phase()
+    rows = self.schedule.read_text().splitlines(keepends=True)
+    self.schedule.write_text(''.join(rows[:2]))
+    self.assertTrue(any('same phases' in error for error in checks.check_roadmap(self.root)))
+    self.schedule.write_text(''.join(rows[:2]) + '| | [Phase 1: Example](milestone-1-example/phase-1-example.md) |\n')
+    self.assertTrue(any('invalid milestone or phase schedule row' in error
+                        for error in checks.check_roadmap(self.root)))
+
+  def test_duplicate_phase_index_link_is_rejected(self):
+    self.write_schedule(phase_status='Planned', end_date='TBD')
+    self.write_phase(development='- [ ] Implement outcome', evidence='Not recorded.')
+    content = self.milestone.read_text().replace(
+      '| [Phase 1: Example](phase-1-example.md) | Example |\n',
+      '| [Phase 1: Example](phase-1-example.md) | Example |\n'
+      '| [Phase 1: Example](phase-1-example.md) | Example |\n')
+    self.milestone.write_text(content)
+    self.assertTrue(any('duplicate phase index link' in error
+                        for error in checks.check_roadmap(self.root)))
+
+  def test_phase_numbers_must_match_between_index_and_schedule(self):
+    self.write_schedule(phase_status='Planned', end_date='TBD')
+    self.write_phase(development='- [ ] Implement outcome', evidence='Not recorded.')
+    self.milestone.write_text(self.milestone.read_text().replace('[Phase 1:', '[Phase 2:'))
+    self.assertTrue(any('same phases' in error for error in checks.check_roadmap(self.root)))
+
+  def test_duplicate_phase_numbers_in_schedule_are_rejected(self):
+    self.write_schedule(phase_status='Planned', end_date='TBD')
+    self.write_phase(development='- [ ] Implement outcome', evidence='Not recorded.')
+    with self.schedule.open('a') as output:
+      output.write('| | [Phase 1: Another](milestone-1-example/phase-2.md) | Owner | TBD | TBD | TBD | TBD | TBD | TBD | Planned |\n')
+    self.assertTrue(any('duplicate phase number' in error
+                        for error in checks.check_roadmap(self.root)))
+
+  def test_invalid_status_cannot_bypass_completion_gate(self):
+    self.write_schedule(phase_status='complete', end_date='TBD')
+    self.write_phase(development='- [ ] Implement outcome', evidence='Not recorded.')
+    self.assertTrue(any('invalid status' in error for error in checks.check_roadmap(self.root)))
+
+  def test_completed_milestone_requires_its_review_checklists(self):
+    self.write_schedule(milestone_status='Completed')
+    self.write_phase()
+    self.milestone.write_text(self.milestone.read_text().replace('- [x] Reviewed', '- [ ] Reviewed'))
+    self.assertTrue(any('Milestone Review and Handoff' in error
+                        for error in checks.check_roadmap(self.root)))
+
+
 class RepositoryTests(unittest.TestCase):
   def setUp(self):
     self.temporary = tempfile.TemporaryDirectory(prefix='repository-tests-')
