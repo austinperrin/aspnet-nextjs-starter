@@ -33,7 +33,7 @@ identity, adoption path, and milestone requirements. Follow the
   account states, role and permission model, attribute policy, and management boundaries.
 - [x] Draft a Proposed account-security ADR covering password policy, sessions,
   reauthentication, MFA, recovery, audit, and the baseline targets in Phase 4.
-- [ ] Draft a Proposed authentication-implementation ADR covering package and
+- [x] Draft a Proposed authentication-implementation ADR covering package and
   route ownership, shared limits, trusted proxies, factor storage, and recovery.
 - [ ] Decide the account model and initial migration needed to provide the account
   identifiers and administrator bootstrap specified in Phase 3.

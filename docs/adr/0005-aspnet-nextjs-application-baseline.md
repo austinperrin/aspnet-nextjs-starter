@@ -63,26 +63,60 @@ decisions. Neither layout alone establishes a secure authentication design.
 ### Runtime and Dependency Resolution
 
 Select compatible .NET, ASP.NET Core, Node.js, Next.js, React, and TypeScript
-versions and review their support windows together. Microsoft's
-[support policy](https://learn.microsoft.com/en-us/dotnet/articles/core/versions/lts-current)
-lists .NET 10 as an LTS release supported until November 2028, and the
-[Node.js release schedule](https://github.com/nodejs/Release) lists Node.js 24
-through April 2028. These are candidates, not selected versions. Check the
-[Next.js support policy](https://nextjs.org/support-policy) and compatibility
-with the chosen Node.js, React, and TypeScript versions before approval.
+versions and review their support windows together. The following candidates
+were reviewed on 2026-12-23; they are not selected versions or evidence that
+the complete dependency set works together.
+
+| Component | Candidate | Review basis and remaining work |
+| :--- | :--- | :--- |
+| .NET and ASP.NET Core | 10 LTS | [Microsoft lists](https://learn.microsoft.com/en-us/dotnet/articles/core/versions/lts-current) .NET 10 and 11 as supported through November 2028. Evaluate 10 as the established LTS line and 11 as the newer standard-term line; verify framework and package compatibility. |
+| PostgreSQL | 18 | The [version policy](https://www.postgresql.org/support/versioning/) lists 18 and 19 as supported. Evaluate 18 as an established supported line and 19 as the newer release; verify the selected provider and migration tools. |
+| Node.js | 26 LTS | The [Node.js release schedule](https://nodejs.org/en/blog/announcements/evolving-the-nodejs-release-schedule) lists Node 26 through April 2029; verify the frontend toolchain and supported development platforms. |
+| Next.js and React | Next.js 16 and React 19 | The [Next.js support policy](https://nextjs.org/support-policy) lists 16 as Active LTS, and [React's release list](https://react.dev/versions) lists React 19. Verify the exact Next.js release and its React peer dependencies together. |
+| TypeScript | 6 | The [typescript-eslint compatibility table](https://typescript-eslint.io/users/dependency-versions/) lists TypeScript versions below 6.1 as supported. Confirm the selected Next.js, lint, and test tool versions accept the exact release. |
+
+Recheck support and security advisories at approval and dependency introduction.
+Choose exact supported patches during the dependency review and record them in
+the relevant manifests and resolution files. Investigate failed compatibility
+checks before accepting a version line; a support table alone is not a successful
+install, build, or integration test.
 
 Compare supported package managers and resolution mechanisms for each ecosystem.
 Record the selected tools, runtime requirements, lock or integrity metadata,
 update coverage, and license review under the
 [dependency standard](../standards/dependencies.md). No package manager is
-selected by the examples in that standard.
+selected by the examples in that standard. Evaluate NuGet package references
+with [lock files and locked restore](https://learn.microsoft.com/en-us/nuget/consume-packages/package-references-in-project-files#locking-dependencies)
+for the backend, and npm with a committed lockfile and
+[`npm ci`](https://docs.npmjs.com/cli/npm-ci/) for the frontend. Confirm
+dependency update coverage for the actual service directories after manifests exist.
 
 ## 4. Decision Outcome
 
-**Pending.** Record the selected versions and update policy, service layout,
-rendering and deployment boundaries, database access and migrations, browser
-routing and session boundary, and package managers after review. Explain the
-alternatives declined and identify choices that remain with adopters.
+**Pending.** For review, the proposed direction is:
+
+- Place independently runnable API and frontend services in `services/backend/`
+  and `services/frontend/`, with separate dependencies, configuration, tests,
+  and build commands.
+- Use PostgreSQL for development and database-backed CI tests, with isolated
+  test resources. Evaluate Entity Framework Core and its
+  [`Npgsql` provider](https://www.npgsql.org/efcore/) for persistence and
+  migrations; confirm their compatibility and dependency review before selection.
+- Use a same-origin `/api/` browser path and evaluate a Next.js rewrite for local
+  routing. The [Next.js backend guide](https://nextjs.org/docs/app/guides/backend-for-frontend)
+  describes rewrites and route handlers; the API remains responsible for
+  authorization, and session, request-forgery, cookie, and proxy controls require
+  separate review and integration tests.
+- Evaluate the version lines and NuGet and npm resolution paths above. Review
+  Next.js App Router rendering and server-side data handling, including avoiding
+  shared caching of account-specific responses, before choosing frontend boundaries.
+- Leave production routing, hosting, product data, external identity, and secret
+  delivery to their respective project decisions.
+
+Before acceptance, record the selected versions and update policy, rendering and
+deployment boundaries, database access and migrations, browser routing and
+session boundary, and package managers. Explain declined alternatives and record
+remaining verification work; the proposed direction does not authorize implementation.
 
 ## 5. Consequences and Trade-offs
 
