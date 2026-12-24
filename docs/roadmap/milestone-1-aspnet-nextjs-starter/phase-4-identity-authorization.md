@@ -42,6 +42,13 @@ below are baseline targets to review and approve in those ADRs.
 ### Account lifecycle
 
 - [ ] Implement registration, verification, verification resend, and registration limits.
+- [ ] Use email-first registration: accept an address without creating an account
+  or password, then let the recipient choose the first password through a
+  one-hour single-use setup link. Complete setup as a verified account with the
+  default role and leave the user signed out.
+- [ ] Return generic registration responses, notify existing accounts without
+  overwriting them, protect setup tokens at rest, and reject expired, reused, or
+  concurrent duplicate completions. A link visit alone must not complete setup.
 - [ ] Keep new local accounts pending until email verification; public registration
   cannot select roles, permissions, privileged status, or protected state fields.
 - [ ] Implement sign-in and sign-out with generic responses where disclosure would expose accounts.
@@ -50,8 +57,13 @@ below are baseline targets to review and approve in those ADRs.
   the address, sets the first password, clears the claim state, and leaves the user
   signed out. Deny ordinary recovery and credential attachment for other passwordless accounts.
 - [ ] Implement profile edits, email changes, password changes, and recent-reauthentication checks.
-- [ ] Require recent account-bound reauthentication within five minutes for email,
-  password, factor, and grant changes; re-evaluate eligibility at the protected action.
+- [ ] Require fresh, single-use confirmation for each personal email, password,
+  factor, recovery-code, and voluntary deactivation action. Enforce single use
+  across concurrent requests and re-evaluate eligibility at the protected action.
+- [ ] Authorize administrator grant changes within a configurable one-hour window
+  scoped to the signed-in session, beginning after complete sign-in and renewable
+  by confirmation. Recheck current account state and permissions for each change;
+  the window must not extend the underlying session lifetime.
 - [ ] Implement voluntary deactivation and verified reactivation, separate from administrator suspension.
 - [ ] Require an administrator to restore a suspended account; password recovery
   and self-service reactivation must not clear suspension. Restore an unverified
@@ -96,7 +108,7 @@ below are baseline targets to review and approve in those ADRs.
   accounts only. Deny management of privileged users or other managers, direct
   password changes, unverified address changes, and grant or role changes.
 - [ ] Reserve role membership, direct permissions, and superuser changes for an
-  active superuser; require recent reauthentication for each grant change.
+  active superuser with valid session-scoped grant authorization.
 - [ ] Distinguish direct user permissions from role-derived permissions; require
   session-scoped authorization and record the actor for grant changes.
 - [ ] Prevent removal or disabling of the last eligible administrator.
@@ -105,6 +117,10 @@ below are baseline targets to review and approve in those ADRs.
 ### Verification
 
 - [ ] Test successful and denied registration, verification, sign-in, recovery, and account changes.
+- [ ] Test cross-browser email-first setup, generic responses, expired and reused
+  links, concurrent completion, existing accounts, and scanner link visits.
+- [ ] Test grant-window expiry, renewal, session separation, and single-use
+  personal confirmations under concurrent requests.
 - [ ] Test account enumeration defenses, request-forgery checks, rate limits, and revocation.
 - [ ] Test MFA enrollment, authentication, recovery, factor removal, and concurrent failures.
 - [ ] Test restricted enrollment, optional password-only access, passkey user

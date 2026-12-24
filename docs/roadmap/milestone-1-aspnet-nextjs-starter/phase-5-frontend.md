@@ -24,6 +24,8 @@ authentication-implementation decisions govern the dependent frontend flows.
 - [ ] Add registration, verification, verification resend, sign-in, and sign-out screens.
 - [ ] Use email-first registration and sign-in; confirm new passwords and explain
   the difference between voluntary deactivation and administrator suspension.
+- [ ] Let the email recipient choose the first password in a separate browser;
+  show the signed-out completion state and expired or reused setup-link errors.
 - [ ] Add password recovery, account claim, deactivation, and verified reactivation screens.
 - [ ] Add profile, email, and password management with required reauthentication.
 - [ ] Add authenticator, passkey, recovery-code, and security-method management flows.
@@ -52,11 +54,13 @@ authentication-implementation decisions govern the dependent frontend flows.
 
 - [ ] Set up a repeatable browser test environment with isolated accounts, database, and test mail.
 - [ ] Automate registration, email verification, sign-in, sign-out, and session expiration.
+- [ ] Request registration in one browser and complete the emailed setup link in
+  another; verify that completion leaves both browsers signed out.
 - [ ] Test verification resend, expired or reused links, duplicate registration,
   invalid sign-in, and session revocation with isolated accounts and captured mail.
 - [ ] Automate recovery, account claim, profile changes, deactivation, and reactivation.
 - [ ] Verify claim eligibility, passwordless accounts that cannot be claimed,
-  recent-reauthentication expiry, and administrator suspension and restoration.
+  confirmation expiry, and administrator suspension and restoration.
 - [ ] Automate MFA enrollment, challenge, recovery codes, and factor management.
 - [ ] Verify required first-factor enrollment, password-only optional access,
   last-required-factor denial, recovery-code single use, and factor notifications.
@@ -66,6 +70,8 @@ authentication-implementation decisions govern the dependent frontend flows.
 - [ ] Automate administrator account, role, and grant changes and ordinary-user access denials.
 - [ ] Verify role creation, edits, deletion, assignment, role and direct permissions,
   superuser changes, stale-data conflicts, and access changes in an existing session.
+- [ ] Verify grant authorization expires and can be renewed without authorizing
+  a separate session; verify personal confirmation cannot be reused.
 - [ ] Verify denied, expired, and error paths as well as successful journeys.
 - [ ] Run journeys as flows are delivered; record their local and hosted commands and results.
 

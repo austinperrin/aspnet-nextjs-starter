@@ -21,6 +21,7 @@ define their structure, numbering, review, and status lifecycle.
 | [ADR-0003](0003-enforce-repository-quality-checks.md) | Enforce Repository Quality Checks | Accepted | 2026-11-08 | Use shared repository checks with focused linters. |
 | [ADR-0004](0004-release-versioning.md) | Release Versioning | Proposed | 2026-11-09 | Compare release identifiers and leave the policy and implementation to the project. |
 | [ADR-0005](0005-aspnet-nextjs-application-baseline.md) | ASP.NET Core and Next.js Application Baseline | Proposed | 2026-12-23 | Evaluate runtime, service, data, and browser boundaries for the application baseline. |
+| [ADR-0006](0006-identity-and-authorization.md) | Identity and Authorization | Proposed | 2026-12-23 | Evaluate the account model, lifecycle, authorization, and management boundaries. |
 
 ## Create a Record
 
