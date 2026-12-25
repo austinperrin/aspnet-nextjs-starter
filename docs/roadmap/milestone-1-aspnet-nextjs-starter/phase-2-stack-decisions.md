@@ -94,12 +94,15 @@ the combined frontend and backend toolchain still need feasibility and dependenc
 review.
 
 An isolated .NET 10 project restored the candidate PostgreSQL Entity Framework
-Core provider at version 10.0.3 and generated table SQL without opening a database
-connection. A separate rollback-only PostgreSQL 18.7 probe used temporary tables
-to verify case-insensitive email uniqueness, at most one default role, and unique
-account-role assignments. These probes did not exercise the provider against the
-database, the application model, concurrent requests, migrations, or an approved
-package set. Those checks remain open before accepting the dependent decisions.
+Core provider at version 10.0.3, generated table SQL, and created and read a row
+in a disposable PostgreSQL 18.7 database using the local administrative account
+with peer authentication. The database was removed after the probe. A separate
+rollback-only probe used temporary tables to verify case-insensitive email
+uniqueness, at most one default role, and unique account-role assignments. These
+probes did not verify the project role, network authentication, secret delivery,
+the application model, concurrent
+requests, migrations, or an approved package set. Those checks remain open before
+accepting the dependent decisions.
 
 ### Completion Evidence
 
