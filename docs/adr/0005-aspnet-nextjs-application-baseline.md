@@ -89,6 +89,16 @@ overrides for `eslint-plugin-import`, `eslint-plugin-jsx-a11y`, and
 package updates or another supported lint configuration before selecting the
 toolchain; a passing lint command alone does not resolve the warnings.
 
+One candidate is to use the Next.js plugin directly alongside ESLint,
+TypeScript, and React Hooks rules. Next.js documents
+[direct plugin integration](https://nextjs.org/docs/app/api-reference/config/eslint#using-the-plugin-directly).
+A preliminary strict-peer installation and focused rule probes passed for that
+combination. It does not automatically reproduce the full bundled Next.js
+configuration, including its JSX accessibility and import rules. Compare the
+desired rule coverage, choose and verify any additional checks, and complete
+dependency and license review before accepting a configuration. Browser and
+manual accessibility verification remain necessary regardless of static linting.
+
 Compare supported package managers and resolution mechanisms for each ecosystem.
 Record the selected tools, runtime requirements, lock or integrity metadata,
 update coverage, and license review under the

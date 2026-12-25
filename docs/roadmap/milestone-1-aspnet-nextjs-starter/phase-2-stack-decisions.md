@@ -116,6 +116,15 @@ review. The temporary container was removed. Node 26 also did not start on the
 available older macOS environment; platform requirements remain part of the
 runtime decision.
 
+A separate disposable Linux probe used ESLint 10 with JavaScript, TypeScript,
+React Hooks, and the Next.js plugin directly. Initial install and lockfile-based
+`npm ci` passed with strict peer dependencies and lifecycle scripts disabled;
+the minimal build, type check, and lint passed. An invalid fixture triggered the
+TypeScript unused-variable, React Hooks ordering, and Next.js image rules. The
+container was removed. This does not verify the full bundled Next.js rule set,
+including JSX accessibility and import rules, or replace dependency, license,
+and application-level review.
+
 ### Completion Evidence
 
 No completion evidence recorded yet.

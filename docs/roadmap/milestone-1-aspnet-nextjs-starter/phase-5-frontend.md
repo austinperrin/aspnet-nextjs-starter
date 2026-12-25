@@ -18,6 +18,9 @@ authentication-implementation decisions govern the dependent frontend flows.
 - [ ] Add application navigation, accessible layout, loading states, errors, and session handling.
 - [ ] Add typed API access and request-forgery handling consistent with the approved design.
 - [ ] Add locked-install, lint, type, unit or component test, and production-build commands.
+- [ ] Review frontend lint rule coverage, including Next.js, TypeScript, React
+  Hooks, JSX accessibility, and imports. Verify the selected supported dependency
+  tree and any additional checks; document coverage and remaining limits.
 
 ### User and administrator workflows
 
