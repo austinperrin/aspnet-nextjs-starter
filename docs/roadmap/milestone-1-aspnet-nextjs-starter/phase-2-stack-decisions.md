@@ -131,6 +131,17 @@ bootstrap path and a plan for reauthentication. Documentation review alone does
 not verify manager configuration, scoped access, agent rendering, or rotation;
 those remain open for the local reference integration.
 
+A disposable Linux container ran OpenBao 2.7.4 in development mode with a
+separate in-memory server and synthetic values. A test AppRole token could read
+its permitted path and was denied a different path. An agent authenticated with
+that role, rendered the permitted value to a file with mode `0600` without a
+token sink, removed its bootstrap secret ID file after reading it, and refreshed
+the file after the value changed. The container and its storage were removed.
+This local-only probe did not verify TLS, developer onboarding, secure credential
+issuance or reauthentication, application startup and reload, outage behavior,
+database credential rotation, or the existing manager's configuration. The
+delivery approach remains unselected.
+
 An isolated .NET 10 project restored the candidate PostgreSQL Entity Framework
 Core provider at version 10.0.3, generated table SQL, and created and read a row
 in a disposable PostgreSQL 18.7 database using the local administrative account
