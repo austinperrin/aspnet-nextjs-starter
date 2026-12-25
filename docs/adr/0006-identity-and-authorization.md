@@ -99,10 +99,49 @@ decision must define its implementation and interaction with session expiry.
 
 ## 4. Decision Outcome
 
-**Pending.** Record the selected account model, identifier and email policy,
-states and transitions, role and permission representation, attribute-policy
-boundary, management surface, and administrator safeguards. Explain alternatives
-and any approved changes to roadmap targets before dependent work begins.
+**Pending.** For review, the proposed direction is:
+
+- Own the account model and first migration in the application, with a UUID
+  identifier independent of email or username. Use email as the local login,
+  preserve its display form, and enforce case-insensitive uniqueness for non-null
+  addresses in PostgreSQL. Keep username optional and unique; it is not an
+  additional baseline sign-in identifier.
+- Permit a null email for a future provider-only account, but require a verified
+  address for local recovery and for local sign-in, apart from the development-only
+  sign-in override described below. An account without a local password cannot
+  use ordinary password recovery or attach a credential unless it is explicitly
+  claimable. External identity integration remains outside this decision.
+- Store explicit account state and verification time. Require both active state
+  and an enabled role assignment for protected access. Recheck eligibility for
+  existing sessions and revoke or deny sessions when relevant authority changes.
+- Assign the configured default role when creating a local account in the same
+  transaction. Enforce uniqueness for each account and role assignment and at
+  most one default role at the database boundary; provisioning must establish
+  exactly one default before account creation. Keep role membership and its
+  enabled state explicit.
+- Support role-derived and direct permissions, plus an API-side account-attribute
+  policy. An eligible superuser manages grants; an eligible delegated manager
+  can manage ordinary accounts only. Apply the same target boundary to lists,
+  details, and mutations, and recheck a target before changing it. Preserve the
+  last eligible administrator and attribute grant changes to their actor.
+- Provide application-owned account management through protected API operations
+  and the frontend. Public registration and self-service inputs cannot set
+  privileged status, grants, verification markers, or protected state.
+
+The lifecycle needs the following transitions and denial behavior:
+
+| Starting state or request | Proposed behavior |
+| :--- | :--- |
+| Public registration | An email-first request creates no account or password until the recipient completes a valid setup link; completion creates a verified account with the default role and leaves the recipient signed out. |
+| Pending verification | An eligible local account becomes active only after address verification, except for an explicitly approved development-only bootstrap override that does not mark the address verified. |
+| Active account | The owner may voluntarily deactivate through a confirmed action; an authorized administrator may suspend it. |
+| Self-deactivated account | Verified self-service reactivation may restore an eligible account. |
+| Suspended account | Only an authorized administrator may restore it; unverified local accounts return to pending and eligible verified accounts return to active. Password recovery and self-service reactivation do not clear suspension. |
+
+Before acceptance, resolve the framework integration, exact database constraints,
+and permission representation. Explain declined alternatives and approve any
+changes to the roadmap targets. This proposal does not select a package or
+authorize implementation.
 
 ## 5. Consequences and Trade-offs
 

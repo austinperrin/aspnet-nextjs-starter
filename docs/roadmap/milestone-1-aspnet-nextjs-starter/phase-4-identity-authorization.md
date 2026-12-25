@@ -56,8 +56,9 @@ below are baseline targets to review and approve in those ADRs.
 - [ ] Return generic registration responses, notify existing accounts without
   overwriting them, protect setup tokens at rest, and reject expired, reused, or
   concurrent duplicate completions. A link visit alone must not complete setup.
-- [ ] Keep new local accounts pending until email verification; public registration
-  cannot select roles, permissions, privileged status, or protected state fields.
+- [ ] Keep local accounts created before verification pending until their address
+  is verified; public registration cannot select roles, permissions, privileged
+  status, or protected state fields.
 - [ ] Implement sign-in and sign-out with generic responses where disclosure would expose accounts.
 - [ ] Implement password recovery and a distinct claim flow for explicitly claimable accounts.
 - [ ] For claimable passwordless accounts, use a time-limited claim that verifies
@@ -124,6 +125,8 @@ below are baseline targets to review and approve in those ADRs.
 - [ ] Allow delegated account managers to list, suspend, and restore ordinary
   accounts only. Deny management of privileged users or other managers, direct
   password changes, unverified address changes, and grant or role changes.
+- [ ] Apply the same target policy to list, detail, and mutation paths. Recheck a
+  target before mutation, including when its privileges changed concurrently.
 - [ ] Reserve role membership, direct permissions, and superuser changes for an
   active superuser with valid session-scoped grant authorization.
 - [ ] Distinguish direct user permissions from role-derived permissions; require

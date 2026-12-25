@@ -21,6 +21,10 @@ implementation begins.
 - [ ] Use a UUID account identifier, an email login identifier with database-enforced
   case-insensitive uniqueness, an optional unique username, and no required
   product-specific profile fields.
+- [ ] Permit a null email for future provider-only accounts while requiring a
+  verified local email for recovery and sign-in, apart from an approved
+  development-only sign-in override. Do not enable local credential attachment
+  for an account solely because it has an email address.
 - [ ] Require email verification by default. If a development bootstrap override
   is approved, restrict it to development mode and do not mark email as verified.
 - [ ] Add PostgreSQL configuration, migration commands, and a disposable test database path.
@@ -30,6 +34,9 @@ implementation begins.
 - [ ] Add required baseline role provisioning and separate optional example-role provisioning.
 - [ ] Require exactly one default role and provide four optional permission-free
   example roles; do not assign product permissions through those examples.
+- [ ] Enforce at most one default role and one assignment per account and role
+  at the database boundary. Provision a default before account creation and
+  create each local account and its enabled default assignment atomically.
 - [ ] Provide Viewer, Contributor, Manager, and System Administrator as optional
   examples. When no default exists, provision Viewer as the default; repeat setup
   without changing existing roles or permissions. The System Administrator role
