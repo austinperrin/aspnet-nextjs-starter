@@ -150,6 +150,17 @@ type check, and lint also passed, and the container was removed. These focused
 examples do not establish equivalence with the full bundled rules or complete
 dependency, license, security, accessibility, and application review.
 
+A subsequent advisory check reported no known vulnerabilities in the temporary
+NuGet tree for `Npgsql.EntityFrameworkCore.PostgreSQL` 10.0.3 or in the Linux
+frontend candidate's installed npm tree at the time of the checks. The npm
+inventory included `@img/sharp-libvips-linux-x64` 1.3.5, with
+`LGPL-3.0-or-later` license metadata, through the optional `sharp` dependency,
+and `caniuse-lite`, with `CC-BY-4.0` metadata. Review the relevant
+license terms against the intended distribution before adopting the package set.
+This inventory covers the installed Linux tree, not optional packages for every
+platform or the final application dependencies; advisory results also change over
+time. The temporary container was removed.
+
 The documented ASP.NET Core Identity passkey flow treats passkeys as a primary
 factor and does not provide built-in second-factor support. An isolated .NET 10
 probe restored `Fido2` 4.3.3 and generated assertion options requesting user

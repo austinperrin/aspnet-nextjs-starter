@@ -117,6 +117,10 @@ with [lock files and locked restore](https://learn.microsoft.com/en-us/nuget/con
 for the backend, and npm with a committed lockfile and
 [`npm ci`](https://docs.npmjs.com/cli/npm-ci/) for the frontend. Confirm
 dependency update coverage for the actual service directories after manifests exist.
+The frontend candidate includes browser data and an optional platform-specific
+image library with different license terms. Review their terms and the packages
+included in intended distributions, including optional platform dependencies,
+before accepting the dependency set.
 
 ## 4. Decision Outcome
 
