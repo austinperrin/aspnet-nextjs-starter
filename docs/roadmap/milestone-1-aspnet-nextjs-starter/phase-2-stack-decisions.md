@@ -153,6 +153,16 @@ the application model, concurrent
 requests, migrations, or an approved package set. Those checks remain open before
 accepting the dependent decisions.
 
+A separate disposable .NET 10 probe used the Entity Framework Core Data
+Protection provider with PostgreSQL and a synthetic certificate. One process
+protected a synthetic value, a second recovered it using the shared database,
+certificate, and application name, and another application name could not
+recover it. The stored key records contained `encryptedSecret` elements. The
+temporary database and probe files were removed. This checks basic persistence
+and certificate-protected key storage, not certificate provisioning, rotation,
+backup, multi-host concurrency, application session behavior, or recovery after
+key loss. It does not select the provider or secret-delivery approach.
+
 A disposable Linux frontend probe built a minimal App Router page with Node
 26.15.0, Next.js 16.5.3, React 19.3.0, and TypeScript 6.0.3. Type checking, lint,
 and a clean npm install from the lockfile passed with lifecycle scripts disabled.
