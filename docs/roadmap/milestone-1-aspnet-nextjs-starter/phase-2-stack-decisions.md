@@ -125,6 +125,12 @@ Manager authentication and delivery, PostgreSQL access from the application, and
 the combined frontend and backend toolchain still need feasibility and dependency
 review.
 
+OpenBao documentation describes agent auto-auth through AppRole and allows
+template-only agents to omit a token sink. AppRole still requires an authorized
+bootstrap path and a plan for reauthentication. Documentation review alone does
+not verify manager configuration, scoped access, agent rendering, or rotation;
+those remain open for the local reference integration.
+
 An isolated .NET 10 project restored the candidate PostgreSQL Entity Framework
 Core provider at version 10.0.3, generated table SQL, and created and read a row
 in a disposable PostgreSQL 18.7 database using the local administrative account

@@ -65,6 +65,15 @@ Compare this path with environment injection and application retrieval through a
 manager adapter. These delivery methods can use different secret sources; none is
 approved by this proposal.
 
+Agent authentication needs its own bootstrap and renewal design. For example,
+[AppRole auto-auth](https://openbao.org/docs/agent-and-proxy/autoauth/methods/approle/)
+reads a role ID and, when required, a secret ID from files; the agent removes the
+secret ID file after reading by default. Evaluate secure issuance, delivery,
+revocation, and reauthentication before using this method. OpenBao documents that
+an agent used only for [template rendering](https://openbao.org/docs/agent-and-proxy/agent/template/)
+can omit a token sink, avoiding an additional token file when one is not needed.
+Neither behavior resolves how a developer obtains an authorized bootstrap identity.
+
 Evaluate the following contract for the local reference and an adopter's reviewed
 replacement. Confirm a working integration before calling local setup complete:
 
