@@ -83,6 +83,19 @@ and the authentication implementation proposal is
 [ADR-0008](../../adr/0008-account-authentication-implementation.md). Their
 outcomes and the remaining operational choices are open.
 
+### Decision Review Status
+
+| Decision | Remaining review before acceptance |
+| :--- | :--- |
+| [Secret management](../../adr/0002-secret-management.md) | Choose and approve local, CI, and deployment boundaries; review manager-path feasibility and key-ring requirements. Full integration is tracked in Phase 3. |
+| [Application baseline](../../adr/0005-aspnet-nextjs-application-baseline.md) | Resolve runtime and platform support, dependency and lint coverage, service layout, database access, and browser routing. |
+| [Identity and authorization](../../adr/0006-identity-and-authorization.md) | Approve the account model, lifecycle, roles, permissions, and management boundaries; resolve framework integration. |
+| [Account security and MFA](../../adr/0007-account-security-and-mfa.md) | Approve security targets, password screening, session and confirmation policy, factor handling, and recovery responsibilities. |
+| [Authentication implementation](../../adr/0008-account-authentication-implementation.md) | Select flow and factor ownership, complete feasibility and dependency review, and define shared limits, proxy trust, and mail boundaries. |
+
+After decisions are approved, reconcile the later phase checklists with their
+outcomes, record any approved deviations, and complete the phase review and handoff.
+
 An isolated ASP.NET Core template restored and built using a temporary .NET 10 SDK.
 This is a basic framework probe, not an application or database integration test.
 An existing development environment has reachable PostgreSQL, OpenBao, and `Valkey`

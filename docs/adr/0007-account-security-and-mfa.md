@@ -105,10 +105,39 @@ level for accounts or a deployment.
 
 ## 4. Decision Outcome
 
-**Pending.** Record the selected MFA policy, factors, password and screening
-approach, session and confirmation rules, failure and recovery controls, and
-security-event requirements. Explain declined alternatives and approve any
-changes to roadmap targets before dependent implementation begins.
+**Pending.** For review, the proposed policy is:
+
+- Require MFA for privileged accounts and roles that require it. Allow an
+  otherwise eligible account without a factor to use password-only sign-in;
+  require an enrolled factor for subsequent sign-ins and applicable sensitive
+  actions. Restrict required accounts without a usable factor to enrollment.
+- Support TOTP, user-verified passkeys as a second factor, and single-use recovery
+  codes. Keep factor secrets protected through the approved secret boundary and
+  use a separate, independently verified process when all factors are lost.
+- Require at least 15 characters for new passwords, support long passphrases,
+  and reject common and compromised choices. Evaluate the
+  [Pwned Passwords range API](https://haveibeenpwned.com/API/v3#PwnedPasswords)
+  as a screening reference without sending a full password; if the online check
+  is unavailable, return a retry response for enrollment and reset while
+  preserving existing sign-in. A maintained local corpus is an alternative that
+  requires its own coverage and update plan.
+- Use Argon2id as the target for new password hashes after dependency review;
+  verify supported older hashes during migration. Review parameters, resource
+  limits, and the selected implementation before enabling it. The
+  [OWASP password storage guidance](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)
+  is a review reference, not evidence that a package is suitable.
+- Enforce server-side session limits of 15 minutes idle and eight hours overall.
+  Require a fresh single-use confirmation for each personal security action and
+  a configurable one-hour session-scoped window for administrator grant changes.
+  Recheck account and grant eligibility and revoke sessions when policy requires.
+- Enforce the persistent authenticator failure ceiling and the recovery-code
+  lifecycle described above. Record redacted security events without credentials,
+  recovery codes, tokens, factor secrets, or unrelated personal data.
+
+Before acceptance, record the owner, selected screening and authentication
+components, verification and recovery procedures, and accepted costs. Explain
+declined alternatives and approve any changes to the roadmap targets. This
+proposal does not select a package or claim an implementation is complete.
 
 ## 5. Consequences and Trade-offs
 
