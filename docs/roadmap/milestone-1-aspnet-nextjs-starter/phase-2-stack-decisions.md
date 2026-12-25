@@ -96,6 +96,22 @@ outcomes and the remaining operational choices are open.
 After decisions are approved, reconcile the later phase checklists with their
 outcomes, record any approved deviations, and complete the phase review and handoff.
 
+### Milestone Outcome Trace
+
+This preliminary trace points to the work and verification checklists. It does
+not establish that the proposed decisions are accepted or that the work is done.
+Reconcile the detailed tasks with accepted decisions before completing Phase 2.
+
+| Required outcome | Implementation and verification |
+| :--- | :--- |
+| Independently run the API with PostgreSQL and an initial administrator | [Phase 3](phase-3-backend.md#development-checklist) creates and migrates the database, provisions baseline access, and tests the API and persistence. |
+| Deliver account lifecycle and protected API access | [Phase 4](phase-4-identity-authorization.md#development-checklist) implements and tests lifecycle, sessions, authorization, and denied paths. |
+| Deliver MFA, recovery, and security controls | [Phase 4](phase-4-identity-authorization.md#authentication-assurance) implements the approved factors and recovery boundaries and tests their failure and concurrency cases. |
+| Support user and administrator workflows | [Phase 5](phase-5-frontend.md#user-and-administrator-workflows) implements the screens; its automated journeys exercise successful, denied, expired, and error paths. |
+| Run local and hosted checks and maintain dependencies | [Phase 6](phase-6-integration.md#automated-checks-and-dependency-maintenance) covers backend, frontend, journeys, update coverage, and required checks. |
+| Operate and configure the application | [Phase 3](phase-3-backend.md#configuration-and-verification) verifies configuration and secret delivery; [Phase 6](phase-6-integration.md#operations-and-documentation) documents setup, migrations, and operational boundaries. |
+| Initialize and run an independent adopted project | [Phase 7](phase-7-adoption.md#development-checklist) resets retained materials, tests initialization, and rehearses application setup and journeys in a clean copy. |
+
 An isolated ASP.NET Core template restored and built using a temporary .NET 10 SDK.
 This is a basic framework probe, not an application or database integration test.
 An existing development environment has reachable PostgreSQL, OpenBao, and `Valkey`
