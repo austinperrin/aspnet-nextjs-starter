@@ -125,6 +125,15 @@ container was removed. This does not verify the full bundled Next.js rule set,
 including JSX accessibility and import rules, or replace dependency, license,
 and application-level review.
 
+A follow-up disposable Linux probe added `eslint-plugin-react-a11y` 3.2.1,
+`eslint-plugin-import-x` 4.20.4, and the TypeScript import resolver 4.4.6 to the
+direct-plugin candidate. Strict-peer install and locked `npm ci` passed with
+lifecycle scripts disabled. An invalid fixture triggered missing image text and
+unresolved-import checks; a valid TypeScript path alias passed. The minimal build,
+type check, and lint also passed, and the container was removed. These focused
+examples do not establish equivalence with the full bundled rules or complete
+dependency, license, security, accessibility, and application review.
+
 ### Completion Evidence
 
 No completion evidence recorded yet.

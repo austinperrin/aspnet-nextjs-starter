@@ -99,6 +99,15 @@ desired rule coverage, choose and verify any additional checks, and complete
 dependency and license review before accepting a configuration. Browser and
 manual accessibility verification remain necessary regardless of static linting.
 
+For those gaps, a further candidate combines
+[`eslint-plugin-react-a11y`](https://github.com/ofri-peretz/eslint/tree/main/packages/eslint-plugin-react-a11y)
+with [`eslint-plugin-import-x`](https://github.com/un-ts/eslint-plugin-import-x)
+and its TypeScript resolver. A preliminary strict-peer probe detected a missing
+image description and an unresolved import while accepting a valid path alias.
+These examples do not establish complete rule equivalence or accessibility
+coverage. Compare rule behavior and maintenance, assess the full dependency
+tree and licenses, and verify actual application workflows before selection.
+
 Compare supported package managers and resolution mechanisms for each ecosystem.
 Record the selected tools, runtime requirements, lock or integrity metadata,
 update coverage, and license review under the
