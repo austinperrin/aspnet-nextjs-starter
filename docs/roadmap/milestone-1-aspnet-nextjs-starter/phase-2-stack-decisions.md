@@ -93,6 +93,14 @@ Manager authentication and delivery, PostgreSQL access from the application, and
 the combined frontend and backend toolchain still need feasibility and dependency
 review.
 
+An isolated .NET 10 project restored the candidate PostgreSQL Entity Framework
+Core provider at version 10.0.3 and generated table SQL without opening a database
+connection. A separate rollback-only PostgreSQL 18.7 probe used temporary tables
+to verify case-insensitive email uniqueness, at most one default role, and unique
+account-role assignments. These probes did not exercise the provider against the
+database, the application model, concurrent requests, migrations, or an approved
+package set. Those checks remain open before accepting the dependent decisions.
+
 ### Completion Evidence
 
 No completion evidence recorded yet.
