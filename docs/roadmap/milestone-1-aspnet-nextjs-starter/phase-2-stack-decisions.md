@@ -145,15 +145,18 @@ no known vulnerable packages from the configured source at the time of the probe
 That initial probe did not exercise a browser authenticator or verify assertions.
 A subsequent disposable browser probe used a virtual authenticator to register a
 credential and verify an assertion; a mismatched challenge and a replay were
-rejected. It used synthetic, caller-supplied session identifiers and in-memory
-state, not actual account authentication or a secure session implementation.
-The temporary container and uploaded probe were removed.
+rejected. An extended probe allowed at most one of two concurrent submissions and
+rejected an assertion without user verification when verification was required.
+A control accepted an unverified assertion only when verification was not required
+by the disposable test. It used synthetic, caller-supplied session identifiers
+and single-process in-memory state, not actual account authentication or a secure
+session implementation. The temporary containers and uploaded probes were removed.
 
 These checks do not establish MFA enforcement, real account or session binding,
-challenge expiry, concurrent use, origin and relying-party rejection, recovery,
-or a complete dependency and license review. Repeat and extend the checks against
-the application when those boundaries exist. The candidate and the framework
-integration remain unselected; see
+challenge expiry, distributed concurrency, origin and relying-party rejection,
+recovery, or a complete dependency and license review. Repeat and extend the
+checks against the application when those boundaries exist. The candidate and
+the framework integration remain unselected; see
 [ADR-0008](../../adr/0008-account-authentication-implementation.md).
 
 ### Completion Evidence

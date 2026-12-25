@@ -153,6 +153,8 @@ below are baseline targets to review and approve in those ADRs.
 - [ ] Test passkey completion with and without required user verification, an
   incorrect origin or relying-party ID, an expired or reused challenge, a different
   account or session, and concurrent attempts against the application flow.
+- [ ] Verify that the missing-user-verification case fails for that reason using
+  a valid control; do not treat an unrelated generic failure as sufficient evidence.
 - [ ] Test that enrolled optional factors are required, failure counts survive
   restarts and reset only after eligible success, and recovery-code use issues
   a replacement and notification.
