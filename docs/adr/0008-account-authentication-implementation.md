@@ -92,7 +92,8 @@ before enabling it; do not assume the default endpoint meets those rules.
 
 | Option | Use case | Pros | Cons and responsibilities |
 | :--- | :--- | :--- | :--- |
-| Application controls backed by shared state | Multiple API workers need consistent action limits | Can apply account and client-address policies across workers | Requires atomicity, capacity and expiry planning, failure handling, and operational ownership. |
+| PostgreSQL-backed application limits | Multiple API workers share the existing application database | Avoids a separate service and can enforce shared account and address limits | Requires atomic updates, expiry and cleanup, load testing, and a defined database failure policy. |
+| `Valkey` or Redis-backed application limits | A deployment needs a separate shared store for transient limit state | Supports shared counters and expiration without adding the same workload to PostgreSQL | Adds a service and operational dependency; evaluate client support, licensing, eviction, state loss, and failure behavior. |
 | Gateway controls plus application account limits | A deployment has an identity-aware edge | Can limit traffic before it reaches the application | Address-based edge controls do not replace account-key limits or a persistent authenticator failure ceiling. |
 | In-process controls only | A single-process development environment | Simple local setup | State may not be shared or survive restarts; it cannot by itself demonstrate the multi-worker and persistent targets. |
 
@@ -100,7 +101,9 @@ These approaches can be combined. Evaluate the
 [ASP.NET Core rate-limiting middleware](https://learn.microsoft.com/en-us/aspnet/core/performance/rate-limit?view=aspnetcore-10.0)
 alongside any shared-state implementation. Demonstrate behavior across workers
 and during state-store failures; do not assume a time-window limiter enforces
-the separate consecutive authenticator failure ceiling.
+the separate consecutive authenticator failure ceiling. The
+[distributed cache abstraction](https://learn.microsoft.com/en-us/aspnet/core/performance/caching/distributed?view=aspnetcore-10.0)
+alone does not establish atomic rate-limit updates.
 
 ### Trusted Client Addresses
 
@@ -137,15 +140,18 @@ of the following. A package capability is not automatically an approved route.
   explicit account-state and role eligibility, management authorization, and the
   public route inventory. Do not expose an overlapping default registration or
   factor-management path that bypasses those controls.
-- Evaluate a maintained WebAuthn library alongside Identity for second-factor
-  and confirmation ceremonies. Keep password sign-in, pending MFA, challenge
+- Use `Fido2` as the proposed WebAuthn library alongside Identity for second-factor
+  and confirmation ceremonies, subject to dependency review and application
+  integration tests. Keep password sign-in, pending MFA, challenge
   ownership, and completed sessions distinct. The temporary probes support
   further evaluation but do not establish a production-ready integration.
-- Use a shared, self-hostable rate-limit service for account actions, with
-  `Valkey` as a candidate reference. Isolate this project's access and test data,
-  retain active limit entries until expiry, and do not fall back to per-process
-  limits if the shared service fails. Maintain the separate persistent
-  per-authenticator failure ceiling in the application data store.
+- Use PostgreSQL as the proposed shared state for account-action limits, avoiding
+  a separate service in the initial baseline. Verify atomic updates, expiration,
+  cleanup, concurrent requests across workers, and database load in the actual
+  application. Define safe behavior for unavailable or lost state; do not fall
+  back to per-process limits. Reconsider a separate shared store if the database
+  cannot meet the requirements. Maintain the separate persistent per-authenticator
+  failure ceiling independently of these time-window limits.
 - Evaluate a server-side authentication ticket store with same-origin cookies,
   explicit request-forgery protection, idle and overall limits, and revocation.
   Configure trusted proxy peers explicitly and verify client-address handling.
@@ -153,10 +159,11 @@ of the following. A package capability is not automatically an approved route.
   for local and deployed use. A production provider, its identity, and its
   credentials remain deployment choices.
 
-Before acceptance, name the selected components and route owners, complete the
-feasibility and dependency review, define shared-state and failure behavior, and
-explain declined alternatives and any approved changes to the roadmap targets.
-This proposal does not select a package or authorize implementation.
+Before acceptance, review the proposed component and flow ownership, shared-state
+failure behavior, declined alternatives, and any changes to the roadmap targets.
+Complete exact package and dependency review when adding the components, and
+verify the actual route inventory and security boundaries as they are built.
+This proposal does not authorize implementation.
 
 ## 5. Consequences and Trade-offs
 

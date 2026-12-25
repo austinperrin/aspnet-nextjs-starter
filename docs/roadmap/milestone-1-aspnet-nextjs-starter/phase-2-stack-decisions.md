@@ -41,9 +41,9 @@ identity, adoption path, and milestone requirements. Follow the
 - [ ] Specify registration, verification, account claim, sign-in, sign-out, and recovery contracts.
 - [ ] Specify session lifetime, revocation, reauthentication, lockouts, and request limits.
 - [ ] Specify MFA requirements, authenticator enrollment, passkeys, recovery, and audit events.
-- [ ] Evaluate a passkey second-factor and sensitive-action integration against
-  the required account, session, challenge, and recovery boundaries. Record
-  feasibility and dependency evidence before approving its implementation.
+- [ ] Review the passkey integration direction and feasibility evidence against
+  the required account, session, challenge, and recovery boundaries. Review the
+  actual dependency and verify the application integration in Phase 4.
 - [ ] Specify administrator delegation, grant boundaries, self-lockout, and last-administrator safeguards.
 - [ ] Review [ADR-0002](../../adr/0002-secret-management.md); record and approve secret-delivery
   requirements and the selected approach before implementing one.
@@ -95,6 +95,10 @@ outcomes and the remaining operational choices are open.
 
 After decisions are approved, reconcile the later phase checklists with their
 outcomes, record any approved deviations, and complete the phase review and handoff.
+The proposals identify architectural directions for review. Exact package patches,
+deployment-specific configuration, and application integration tests belong in
+the implementation phases; their completion is not a prerequisite to reviewing
+the architectural decisions. Keep their phase tasks open until verified.
 
 ### Milestone Outcome Trace
 

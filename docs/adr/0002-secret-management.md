@@ -116,11 +116,12 @@ outside the repository. Keep manager-specific delivery at the application
 configuration boundary. An adopter can retain it or choose a reviewed replacement
 that meets the same access, audit, rotation, and operational requirements.
 
-Evaluate a PostgreSQL-backed ASP.NET Core Data Protection key ring, protected at
-rest with a certificate delivered through the approved secret boundary. The
+Use a PostgreSQL-backed ASP.NET Core Data Protection key ring as the proposed
+baseline, protected at rest with a certificate delivered through the approved
+secret boundary. The
 [Data Protection configuration guidance](https://learn.microsoft.com/en-us/aspnet/core/security/data-protection/configuration/overview?view=aspnetcore-10.0)
-describes database persistence and certificate rotation. Before selection, verify
-startup order, the initial database and key-ring setup, key and certificate
+describes database persistence and certificate rotation. During implementation,
+verify startup order, the initial database and key-ring setup, key and certificate
 access, multi-instance sharing, backup, and rotation. Preserve access to earlier
 protection keys during any approved transition; do not claim session continuity
 without testing it. Factor-encryption keys remain separate.

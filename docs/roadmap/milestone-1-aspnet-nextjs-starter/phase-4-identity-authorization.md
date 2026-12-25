@@ -39,6 +39,9 @@ below are baseline targets to review and approve in those ADRs.
 - [ ] Apply action limits to registration, verification, sign-in, recovery, and
   MFA challenges across workers. Test account and address limits separately,
   concurrent requests, shared-state failure, and limit expiry.
+- [ ] Verify shared-limit updates are atomic, expired state is cleaned up, and
+  the selected store handles expected load. Test unavailable and lost-state
+  behavior without silently reverting to per-process limits.
 - [ ] Enforce persistent authenticator failure limits and test concurrent attempts.
 - [ ] Limit consecutive failures for each account authenticator to at most 100
   across time windows; disable the affected authenticator until independently

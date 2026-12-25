@@ -18,7 +18,7 @@ decisions define the runtime and operational boundaries to verify.
 - [ ] Add frontend CI for locked install, lint, type checking, tests, and production build.
 - [ ] Add browser journey CI with disposable services, test accounts, and captured mail.
 - [ ] Verify concurrency or shared-service cases in CI where local defaults do not cover them.
-- [ ] Run PostgreSQL-backed account and authorization tests and shared-cache
+- [ ] Run PostgreSQL-backed account and authorization tests and shared-limit
   concurrency tests; record which cases are not covered by the local command.
 - [ ] Provide a documented local verification path for repository, backend, frontend, and journeys.
 - [ ] Configure update coverage for the dependency ecosystems and reviewed tool artifacts.

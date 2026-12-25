@@ -129,25 +129,33 @@ before accepting the dependency set.
 - Place independently runnable API and frontend services in `services/backend/`
   and `services/frontend/`, with separate dependencies, configuration, tests,
   and build commands.
+- Start with .NET 10, PostgreSQL 18, Node.js 26, Next.js 16, React 19, and
+  TypeScript 6. Review supported patch versions and the combined dependency
+  tree when adding them; adjust the version lines through review if support or
+  compatibility changes before implementation.
 - Use PostgreSQL for development and database-backed CI tests, with isolated
-  test resources. Evaluate Entity Framework Core and its
-  [`Npgsql` provider](https://www.npgsql.org/efcore/) for persistence and
-  migrations; confirm their compatibility and dependency review before selection.
+  test resources. Use Entity Framework Core and its
+  [`Npgsql` provider](https://www.npgsql.org/efcore/) as the proposed persistence
+  and migration path, subject to dependency review and application tests.
 - Use a same-origin `/api/` browser path and evaluate a Next.js rewrite for local
   routing. The [Next.js backend guide](https://nextjs.org/docs/app/guides/backend-for-frontend)
   describes rewrites and route handlers; the API remains responsible for
   authorization, and session, request-forgery, cookie, and proxy controls require
   separate review and integration tests.
-- Evaluate the version lines and NuGet and npm resolution paths above. Review
+- Use NuGet package references with lock files for the backend and npm with a
+  committed lockfile for the frontend. Verify locked installs, update coverage,
+  and the selected patches and licenses when introducing the dependencies. Review
   Next.js App Router rendering and server-side data handling, including avoiding
   shared caching of account-specific responses, before choosing frontend boundaries.
 - Leave production routing, hosting, product data, external identity, and secret
   delivery to their respective project decisions.
 
-Before acceptance, record the selected versions and update policy, rendering and
-deployment boundaries, database access and migrations, browser routing and
-session boundary, and package managers. Explain declined alternatives and record
-remaining verification work; the proposed direction does not authorize implementation.
+Before acceptance, review these version lines, package managers, service and
+browser boundaries, and the reasons for declining alternatives. Track exact
+patches, lint configuration, deployment-specific choices, and application-level
+verification in the implementation phases; accepting an architectural direction
+does not imply those checks have passed. The proposed direction does not authorize
+implementation.
 
 ## 5. Consequences and Trade-offs
 

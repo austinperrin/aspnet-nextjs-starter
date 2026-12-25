@@ -115,9 +115,9 @@ level for accounts or a deployment.
   codes. Keep factor secrets protected through the approved secret boundary and
   use a separate, independently verified process when all factors are lost.
 - Require at least 15 characters for new passwords, support long passphrases,
-  and reject common and compromised choices. Evaluate the
+  and reject common and compromised choices. Use the
   [Pwned Passwords range API](https://haveibeenpwned.com/API/v3#PwnedPasswords)
-  as a screening reference without sending a full password; if the online check
+  as the proposed screening reference without sending a full password; if the online check
   is unavailable, return a retry response for enrollment and reset while
   preserving existing sign-in. A maintained local corpus is an alternative that
   requires its own coverage and update plan.
@@ -134,10 +134,11 @@ level for accounts or a deployment.
   lifecycle described above. Record redacted security events without credentials,
   recovery codes, tokens, factor secrets, or unrelated personal data.
 
-Before acceptance, record the owner, selected screening and authentication
-components, verification and recovery procedures, and accepted costs. Explain
-declined alternatives and approve any changes to the roadmap targets. This
-proposal does not select a package or claim an implementation is complete.
+Before acceptance, review the screening direction, security targets, recovery
+responsibilities, and accepted costs. Explain declined alternatives and approve
+any changes to the roadmap targets. Select and review exact packages and verify
+recovery procedures as the application is built. This proposal does not claim
+an implementation is complete.
 
 ## 5. Consequences and Trade-offs
 
