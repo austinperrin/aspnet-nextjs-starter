@@ -104,6 +104,18 @@ the application model, concurrent
 requests, migrations, or an approved package set. Those checks remain open before
 accepting the dependent decisions.
 
+A disposable Linux frontend probe built a minimal App Router page with Node
+26.15.0, Next.js 16.5.3, React 19.3.0, and TypeScript 6.0.3. Type checking, lint,
+and a clean npm install from the lockfile passed with lifecycle scripts disabled.
+Node required the Linux
+`libatomic` runtime. ESLint 9 was reported unsupported; ESLint 10 ran but npm
+reported peer-dependency overrides for three lint plugins. Resolve the lint
+dependency tree before selecting it. The probe did not exercise application
+flows, browser journeys, API integration, or the complete dependency and license
+review. The temporary container was removed. Node 26 also did not start on the
+available older macOS environment; platform requirements remain part of the
+runtime decision.
+
 ### Completion Evidence
 
 No completion evidence recorded yet.

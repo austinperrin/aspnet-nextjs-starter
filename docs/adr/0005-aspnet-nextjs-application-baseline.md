@@ -71,7 +71,7 @@ the complete dependency set works together.
 | :--- | :--- | :--- |
 | .NET and ASP.NET Core | 10 LTS | [Microsoft lists](https://learn.microsoft.com/en-us/dotnet/articles/core/versions/lts-current) .NET 10 and 11 as supported through November 2028. Evaluate 10 as the established LTS line and 11 as the newer standard-term line; verify framework and package compatibility. |
 | PostgreSQL | 18 | The [version policy](https://www.postgresql.org/support/versioning/) lists 18 and 19 as supported. Evaluate 18 as an established supported line and 19 as the newer release; verify the selected provider and migration tools. |
-| Node.js | 26 LTS | The [Node.js release schedule](https://nodejs.org/en/blog/announcements/evolving-the-nodejs-release-schedule) lists Node 26 through April 2029; verify the frontend toolchain and supported development platforms. |
+| Node.js | 26 LTS | The [Node.js release schedule](https://nodejs.org/en/blog/announcements/evolving-the-nodejs-release-schedule) lists Node 26 through April 2029; verify the frontend toolchain and supported development platforms. The [platform requirements](https://github.com/nodejs/node/blob/v26.x/BUILDING.md#platform-list) list macOS 13.5 or later and require `libatomic` for official Linux binaries. |
 | Next.js and React | Next.js 16 and React 19 | The [Next.js support policy](https://nextjs.org/support-policy) lists 16 as Active LTS, and [React's release list](https://react.dev/versions) lists React 19. Verify the exact Next.js release and its React peer dependencies together. |
 | TypeScript | 6 | The [typescript-eslint compatibility table](https://typescript-eslint.io/users/dependency-versions/) lists TypeScript versions below 6.1 as supported. Confirm the selected Next.js, lint, and test tool versions accept the exact release. |
 
@@ -80,6 +80,14 @@ Choose exact supported patches during the dependency review and record them in
 the relevant manifests and resolution files. Investigate failed compatibility
 checks before accepting a version line; a support table alone is not a successful
 install, build, or integration test.
+
+The frontend lint toolchain also needs a compatible, supported dependency tree.
+[ESLint 9 is end-of-life](https://eslint.org/version-support/). In a preliminary
+Next.js 16.5.3 evaluation, ESLint 10 ran but npm reported peer-dependency
+overrides for `eslint-plugin-import`, `eslint-plugin-jsx-a11y`, and
+`eslint-plugin-react`. Resolve those declared incompatibilities through reviewed
+package updates or another supported lint configuration before selecting the
+toolchain; a passing lint command alone does not resolve the warnings.
 
 Compare supported package managers and resolution mechanisms for each ecosystem.
 Record the selected tools, runtime requirements, lock or integrity metadata,
