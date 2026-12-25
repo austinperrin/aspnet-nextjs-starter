@@ -24,6 +24,8 @@ implementation begins.
 - [ ] Require email verification by default. If a development bootstrap override
   is approved, restrict it to development mode and do not mark email as verified.
 - [ ] Add PostgreSQL configuration, migration commands, and a disposable test database path.
+- [ ] Provision project-scoped database access and isolated test resources for the
+  approved development setup; do not reuse another application's credentials or data.
 - [ ] Add a first-administrator bootstrap command that does not embed a credential.
 - [ ] Add required baseline role provisioning and separate optional example-role provisioning.
 - [ ] Require exactly one default role and provide four optional permission-free

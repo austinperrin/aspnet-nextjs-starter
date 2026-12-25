@@ -80,6 +80,19 @@ and the authentication implementation proposal is
 [ADR-0008](../../adr/0008-account-authentication-implementation.md). Their
 outcomes and the remaining operational choices are open.
 
+An isolated ASP.NET Core template restored and built using a temporary .NET 10 SDK.
+This is a basic framework probe, not an application or database integration test.
+An existing development environment has reachable PostgreSQL, OpenBao, and `Valkey`
+services. A local, read-only PostgreSQL version query reported 18.7; the OpenBao
+service reported active. A name-based PostgreSQL check found no database or role
+containing `aspnet` or `nextjs`; it does not rule out resources with other names.
+Project-specific database access, secret paths and policies, and any shared-cache
+isolation remain unverified. Establish scoped resources for this project before
+using shared services; do not assume another application owns suitable resources.
+Manager authentication and delivery, PostgreSQL access from the application, and
+the combined frontend and backend toolchain still need feasibility and dependency
+review.
+
 ### Completion Evidence
 
 No completion evidence recorded yet.
