@@ -142,9 +142,18 @@ factor and does not provide built-in second-factor support. An isolated .NET 10
 probe restored `Fido2` 4.3.3 and generated assertion options requesting user
 verification. A NuGet advisory check of that temporary dependency tree reported
 no known vulnerable packages from the configured source at the time of the probe.
-This did not exercise a browser authenticator, assertion verification, account or
-session binding, or a complete dependency and license review. The candidate and
-the framework integration remain unselected; see
+That initial probe did not exercise a browser authenticator or verify assertions.
+A subsequent disposable browser probe used a virtual authenticator to register a
+credential and verify an assertion; a mismatched challenge and a replay were
+rejected. It used synthetic, caller-supplied session identifiers and in-memory
+state, not actual account authentication or a secure session implementation.
+The temporary container and uploaded probe were removed.
+
+These checks do not establish MFA enforcement, real account or session binding,
+challenge expiry, concurrent use, origin and relying-party rejection, recovery,
+or a complete dependency and license review. Repeat and extend the checks against
+the application when those boundaries exist. The candidate and the framework
+integration remain unselected; see
 [ADR-0008](../../adr/0008-account-authentication-implementation.md).
 
 ### Completion Evidence

@@ -150,6 +150,9 @@ below are baseline targets to review and approve in those ADRs.
 - [ ] Test MFA enrollment, authentication, recovery, factor removal, and concurrent failures.
 - [ ] Test restricted enrollment, optional password-only access, passkey user
   verification, recovery-code single use, factor rotation, and recovery after lockout.
+- [ ] Test passkey completion with and without required user verification, an
+  incorrect origin or relying-party ID, an expired or reused challenge, a different
+  account or session, and concurrent attempts against the application flow.
 - [ ] Test that enrolled optional factors are required, failure counts survive
   restarts and reset only after eligible success, and recovery-code use issues
   a replacement and notification.
