@@ -101,6 +101,9 @@ below are baseline targets to review and approve in those ADRs.
 - [ ] Require user verification for passkeys used as a second factor; verify
   origin, relying-party ID, challenge, and cross-origin handling in the approved
   implementation.
+- [ ] Bind passkey challenges and verified assertions to the intended account,
+  pending session, and action. Reject expired, reused, cancelled, or cross-account
+  completions and allow at most one completion under concurrent requests.
 - [ ] Add single-use recovery codes, replacement, failure limits, and corresponding notifications.
 - [ ] Store only hashes of project-owned recovery codes; consume each code once
   under concurrent requests and enforce a persistent account failure limit.
@@ -111,6 +114,8 @@ below are baseline targets to review and approve in those ADRs.
   MFA. Require independently verified recovery when all usable factors are lost.
 - [ ] Prevent removal of the last required factor, revoke affected sessions after
   factor changes, and invalidate obsolete recovery codes when policy requires it.
+- [ ] Verify that no exposed authenticator reset or package-provided management
+  route can disable required MFA or bypass the approved recovery process.
 - [ ] Require appropriate recent authentication for sensitive factor and account changes.
 - [ ] Record approved security events without passwords, tokens, recovery codes, or unrelated data.
 

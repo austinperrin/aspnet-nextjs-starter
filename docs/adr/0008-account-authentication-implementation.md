@@ -57,12 +57,36 @@ target without leaving an alternate registration or credential-attachment path.
 | External factor service | An existing provider supplies the required assurance | Delegates parts of factor operation | Requires provider integration, availability and recovery planning, and local eligibility checks. |
 
 Microsoft documents [Identity passkey support](https://learn.microsoft.com/en-us/aspnet/core/security/authentication/passkeys?view=aspnetcore-10.0)
-for authentication scenarios. Evaluate whether a candidate supports the
-roadmap requirements for second-factor and confirmation flows, including user
-verification and protected challenge state. Do not expose passwordless or
+for authentication scenarios and states that its built-in flow treats passkeys
+as a primary factor rather than providing second-factor support. The roadmap
+requires passkeys as a second factor and for sensitive-action confirmation. A
+framework capability alone therefore does not establish the required flow.
+
+Evaluate whether a carefully scoped integration around supported framework
+capabilities can meet those requirements, or whether a maintained WebAuthn
+library is needed alongside the account system. For example,
+[`Fido2`](https://github.com/passwordless-lib/fido2-net-lib) is a candidate for
+review, not a selected dependency. Compare ownership, maintenance, package
+licenses, transitive advisories, support, and how each integration binds a
+verified assertion to the correct pending sign-in or sensitive action. Review
+the library's [published advisory history](https://github.com/passwordless-lib/fido2-net-lib/security/advisories)
+and selected version before use; a clean point-in-time audit is not a security
+guarantee.
+
+Whichever approach is proposed, demonstrate user verification and protected,
+single-use challenge state. Test the correct account and pending session, origin
+and relying-party validation, expiry, replay, cancellation, and concurrent
+completion. Verify that no assertion can complete a different account's flow or
+grant an unrelated action. Do not expose passwordless or
 other alternate sign-in paths unless a reviewed decision changes the baseline.
 Prove that TOTP storage, key rotation, hash-only recovery codes, single-use
 consumption, and independent recovery meet the security decision before use.
+
+Microsoft also documents that resetting the shared authenticator key through the
+[default Identity API](https://learn.microsoft.com/en-us/aspnet/core/security/authentication/identity-api-authorization?view=aspnetcore-10.0#reset-the-shared-key)
+disables the two-factor requirement until it is re-enabled. Review and test any
+exposed management route against the last-required-factor and recovery rules
+before enabling it; do not assume the default endpoint meets those rules.
 
 ### Abuse-Control Ownership
 

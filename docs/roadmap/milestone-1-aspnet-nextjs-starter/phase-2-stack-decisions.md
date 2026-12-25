@@ -41,6 +41,9 @@ identity, adoption path, and milestone requirements. Follow the
 - [ ] Specify registration, verification, account claim, sign-in, sign-out, and recovery contracts.
 - [ ] Specify session lifetime, revocation, reauthentication, lockouts, and request limits.
 - [ ] Specify MFA requirements, authenticator enrollment, passkeys, recovery, and audit events.
+- [ ] Evaluate a passkey second-factor and sensitive-action integration against
+  the required account, session, challenge, and recovery boundaries. Record
+  feasibility and dependency evidence before approving its implementation.
 - [ ] Specify administrator delegation, grant boundaries, self-lockout, and last-administrator safeguards.
 - [ ] Review [ADR-0002](../../adr/0002-secret-management.md); record and approve secret-delivery
   requirements and the selected approach before implementing one.
@@ -133,6 +136,16 @@ unresolved-import checks; a valid TypeScript path alias passed. The minimal buil
 type check, and lint also passed, and the container was removed. These focused
 examples do not establish equivalence with the full bundled rules or complete
 dependency, license, security, accessibility, and application review.
+
+The documented ASP.NET Core Identity passkey flow treats passkeys as a primary
+factor and does not provide built-in second-factor support. An isolated .NET 10
+probe restored `Fido2` 4.3.3 and generated assertion options requesting user
+verification. A NuGet advisory check of that temporary dependency tree reported
+no known vulnerable packages from the configured source at the time of the probe.
+This did not exercise a browser authenticator, assertion verification, account or
+session binding, or a complete dependency and license review. The candidate and
+the framework integration remain unselected; see
+[ADR-0008](../../adr/0008-account-authentication-implementation.md).
 
 ### Completion Evidence
 
