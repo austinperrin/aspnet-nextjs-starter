@@ -101,20 +101,33 @@ interface or CI test values alone do not establish a working manager integration
 
 ## 4. Decision Outcome
 
-**Pending.** Complete the following for the project. Mark an environment
-Not applicable if the project does not use it.
+**Pending.** For review, the proposed direction is to use OpenBao as the
+working local reference and an OpenBao Agent-rendered private runtime file
+outside the repository. Keep manager-specific delivery at the application
+configuration boundary. An adopter can retain it or choose a reviewed replacement
+that meets the same access, audit, rotation, and operational requirements.
 
-| Environment | Secret source and storage | Delivery mechanism | Reason for selection |
+Evaluate a PostgreSQL-backed ASP.NET Core Data Protection key ring, protected at
+rest with a certificate delivered through the approved secret boundary. The
+[Data Protection configuration guidance](https://learn.microsoft.com/en-us/aspnet/core/security/data-protection/configuration/overview?view=aspnetcore-10.0)
+describes database persistence and certificate rotation. Before selection, verify
+startup order, the initial database and key-ring setup, key and certificate
+access, multi-instance sharing, backup, and rotation. Preserve access to earlier
+protection keys during any approved transition; do not claim session continuity
+without testing it. Factor-encryption keys remain separate.
+
+The proposed environment boundaries are:
+
+| Environment | Proposed source and delivery | Remaining decision and verification |
 | :--- | :--- | :--- | :--- |
-| Local development | Pending | Pending | Pending |
-| CI | Pending | Pending | Pending |
-| Production, if applicable | Pending | Pending | Pending |
-| Other environments, if applicable | Pending | Pending | Pending |
+| Local development | Developer-scoped OpenBao access and an agent-rendered private runtime file. | Establish project-specific policies, credentials, protected file handling, and a working startup and rotation path. |
+| CI | Disposable job-specific values, separate from real environments. | Verify isolation, safe failure, and fork pull requests without manager or organization secrets. |
+| Deployment, if applicable | Environment-scoped workload access to an approved manager. | Select the hosting identity, delivery mechanism, availability policy, and operational controls for the deployment. |
 
-- **Decision owner**: Pending.
-- **Selected tools or providers**: Pending.
-- **Alternatives declined and reasons**: Pending.
-- **Approval date**: Pending.
+The approach remains Proposed. Record the decision owner, selected providers,
+declined alternatives, reasons, accepted risks, and approval date before
+implementing the chosen integration. Do not provision project secrets solely
+because this candidate is documented.
 
 ## 5. Consequences and Trade-offs
 

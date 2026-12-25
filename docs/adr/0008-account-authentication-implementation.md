@@ -130,10 +130,33 @@ of the following. A package capability is not automatically an approved route.
 
 ## 4. Decision Outcome
 
-**Pending.** Record the selected account and factor components, route ownership,
-shared limit and persistent-counter design, proxy trust, factor and recovery
-storage, and mail boundaries after feasibility and dependency review. Explain
-declined alternatives and any approved changes to the roadmap targets.
+**Pending.** For review, the proposed direction is:
+
+- Use ASP.NET Core Identity capabilities where they meet the account contract,
+  behind a curated application API. The application owns email-first setup,
+  explicit account-state and role eligibility, management authorization, and the
+  public route inventory. Do not expose an overlapping default registration or
+  factor-management path that bypasses those controls.
+- Evaluate a maintained WebAuthn library alongside Identity for second-factor
+  and confirmation ceremonies. Keep password sign-in, pending MFA, challenge
+  ownership, and completed sessions distinct. The temporary probes support
+  further evaluation but do not establish a production-ready integration.
+- Use a shared, self-hostable rate-limit service for account actions, with
+  `Valkey` as a candidate reference. Isolate this project's access and test data,
+  retain active limit entries until expiry, and do not fall back to per-process
+  limits if the shared service fails. Maintain the separate persistent
+  per-authenticator failure ceiling in the application data store.
+- Evaluate a server-side authentication ticket store with same-origin cookies,
+  explicit request-forgery protection, idle and overall limits, and revocation.
+  Configure trusted proxy peers explicitly and verify client-address handling.
+- Provide isolated captured mail for tests and a configurable delivery boundary
+  for local and deployed use. A production provider, its identity, and its
+  credentials remain deployment choices.
+
+Before acceptance, name the selected components and route owners, complete the
+feasibility and dependency review, define shared-state and failure behavior, and
+explain declined alternatives and any approved changes to the roadmap targets.
+This proposal does not select a package or authorize implementation.
 
 ## 5. Consequences and Trade-offs
 
