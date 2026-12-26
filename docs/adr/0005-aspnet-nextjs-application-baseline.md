@@ -159,9 +159,16 @@ implementation.
 
 ## 5. Consequences and Trade-offs
 
-- **Expected benefits**: Pending the selected approach.
-- **Accepted costs and risks**: Pending, including service operation, dependency
-  maintenance, database isolation, and browser security responsibilities.
+- **Expected benefits**: Separate services permit independent development while
+  PostgreSQL-backed tests exercise the actual persistence behavior. Locked
+  dependencies support repeatable installs, and same-origin routing simplifies
+  the browser origin boundary.
+- **Costs and risks to review**: Two services and their toolchains need maintenance;
+  PostgreSQL needs isolated test resources. Same-origin routing still requires
+  request-forgery, cookie, proxy, and authorization controls.
+- **Alternatives**: A coupled layout offers fewer service boundaries but reduces
+  independent operation. Separate browser origins require additional cross-origin
+  design; unit substitutes do not replace PostgreSQL integration tests.
 - **Reconsideration triggers**: Runtime support changes, incompatible dependency
   updates, changed deployment boundaries, or unmet security requirements.
 

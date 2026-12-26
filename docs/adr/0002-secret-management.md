@@ -141,12 +141,19 @@ because this candidate is documented.
 
 ## 5. Consequences and Trade-offs
 
-Complete these after selecting an approach:
+- **Expected benefits**: A manager reference gives developers a shared access and
+  rotation boundary; agent rendering keeps manager-specific retrieval outside the
+  application. A protected database key ring can be shared by application instances.
+- **Costs and risks to review**: The manager, agent authentication, certificate,
+  database, and their backups need coordinated operation. A runtime file still
+  requires filesystem protection, and manager or database failure affects startup.
+- **Alternatives**: Local files alone simplify offline setup but do not provide
+  shared authorization or rotation. Direct application retrieval couples the
+  application to a manager; environment injection remains an option for deployments.
+- **Reconsideration triggers**: An unsuitable manager integration, changed
+  deployment requirements, or an adopter's reviewed replacement.
 
-- **Benefits for this project**: Pending.
-- **Accepted limitations and risks**: Pending.
-- **Operational ownership and ongoing cost**: Pending.
-- **Conditions that would trigger reconsideration**: Pending.
+These consequences describe the proposed approach and are not yet accepted.
 
 ## 6. Implementation and Verification
 

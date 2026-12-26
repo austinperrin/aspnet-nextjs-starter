@@ -142,9 +142,16 @@ an implementation is complete.
 
 ## 5. Consequences and Trade-offs
 
-- **Expected benefits**: Pending the selected policy.
-- **Accepted costs and risks**: Pending, including optional MFA exposure,
-  factor and key management, service availability, and recovery operations.
+- **Expected benefits**: Privileged and enrolled accounts receive stronger
+  authentication, while session and confirmation limits bound sensitive access.
+  The recovery policy prevents email ownership alone from bypassing MFA.
+- **Costs and risks to review**: Optional accounts without factors remain
+  password-only. Factor and key management, independent recovery, and the
+  availability of password screening add operational responsibilities.
+- **Alternatives**: Mandatory MFA for all users increases enrollment and recovery
+  demands; fewer factor options reduce maintenance but limit user choice.
+  A local password corpus avoids an online dependency but needs updates and
+  coverage review.
 - **Reconsideration triggers**: A different assurance target, identity provider,
   threat model, regulatory requirement, or recovery process.
 

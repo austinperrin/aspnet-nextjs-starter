@@ -145,9 +145,15 @@ authorize implementation.
 
 ## 5. Consequences and Trade-offs
 
-- **Expected benefits**: Pending the selected approach.
-- **Accepted costs and risks**: Pending, including account migrations, policy
-  maintenance, protected management, and operational recovery.
+- **Expected benefits**: A stable account identifier and explicit state support
+  future extension, while application-owned policy keeps authorization enforceable
+  at the API boundary and protects management operations.
+- **Costs and risks to review**: The application owns migrations, account-state
+  transitions, grant policy, and recovery. Framework integration and every exposed
+  management path need security and concurrency verification.
+- **Alternatives**: Framework defaults alone may not satisfy the account and
+  lifecycle requirements; an external identity service adds a dependency and
+  does not remove the need for application authorization.
 - **Reconsideration triggers**: New identity sources, tenancy requirements,
   external clients, or policy requirements that exceed the baseline.
 

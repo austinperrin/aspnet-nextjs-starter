@@ -167,9 +167,15 @@ This proposal does not authorize implementation.
 
 ## 5. Consequences and Trade-offs
 
-- **Expected benefits**: Pending the selected components and boundaries.
-- **Accepted costs and risks**: Pending, including custom integration, dependency
-  upgrades, shared-service availability, and security-sensitive route maintenance.
+- **Expected benefits**: Framework capabilities can support a curated API while
+  application-owned flows enforce the required lifecycle. PostgreSQL-backed limits
+  can share state across workers without introducing another baseline service.
+- **Costs and risks to review**: Curated routes and factor integration add
+  security-sensitive maintenance. Shared limits add database load and require
+  atomic operations, cleanup, and safe failure behavior.
+- **Alternatives**: Default Identity routes need changes to meet the email-first
+  and factor rules. A separate shared store adds operations but may be warranted
+  if PostgreSQL cannot meet the measured requirements.
 - **Reconsideration triggers**: A bypass, an unsupported integration, failure to
   meet recovery or concurrency requirements, or a changed client boundary.
 
