@@ -25,6 +25,7 @@ journey.
 | [Runbooks](docs/runbooks/README.md) | Steps for setup and recurring maintenance tasks |
 | [Architecture Decision Records (ADRs)](docs/adr/README.md) | Approved decisions and open choices for the project to resolve |
 | [Architecture](docs/architecture/README.md) | Implemented checks and their limits |
+| [Backend](services/backend/README.md) | ASP.NET Core API setup and checks |
 | [Local developer tools](scripts/README.md) | Setup helpers and local validation commands |
 | [AI agent guidelines](AGENTS.md) | Instructions linked to the repository's standards |
 

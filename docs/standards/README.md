@@ -13,6 +13,7 @@ Add standards to this index when they are introduced.
 | [Repository ownership](ownership.md) | Maintainer responsibilities, review ownership, and CODEOWNERS setup |
 | [Issue triage](issue-triage.md) | Request assessment, label conventions, and prioritization |
 | [Dependency management](dependencies.md) | Dependency evaluation, version resolution, and update review |
+| [Backend domain boundaries](backend-domains.md) | Domain ownership and cross-domain responsibilities |
 | [Documentation](documentation.md) | Ownership, navigation, writing, and formatting |
 | [Architecture Decision Records (ADRs)](architecture-decisions.md) | Record structure, numbering, review, and status lifecycle |
 

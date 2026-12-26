@@ -119,6 +119,10 @@ coverage/
 .nyc_output/
 .cache/
 
+# .NET backend build outputs
+services/backend/**/bin/
+services/backend/**/obj/
+
 
 # ======================================================================
 # LOCAL TOOL CACHES

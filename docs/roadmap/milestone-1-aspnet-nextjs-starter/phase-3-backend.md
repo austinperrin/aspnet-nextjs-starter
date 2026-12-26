@@ -15,12 +15,12 @@ implementation begins.
 
 ### Project and persistence
 
-- [ ] Create the approved ASP.NET Core API structure and dependency resolution files.
-- [ ] Define and document backend domain ownership: identity owns accounts,
+- [x] Create the approved ASP.NET Core API structure and dependency resolution files.
+- [x] Define and document backend domain ownership: identity owns accounts,
   authentication, and access grants; operational endpoints are separate from
   product domains. Give each model, migration, and business rule one owner, and
   use explicit boundaries for cross-domain operations.
-- [ ] Add a liveness endpoint that does not require a healthy identity service.
+- [x] Add a liveness endpoint that does not require a healthy identity service.
 - [ ] Return a safe service-unavailable response for non-health API requests when
   PostgreSQL or the required default role is unavailable. Keep liveness available;
   test missing-role and database-failure paths as well as recovery after setup.
@@ -101,6 +101,9 @@ implementation begins.
 
 See the [roadmap schedule](../README.md#schedule) for status and dates. Record
 reviewed changes, blockers, and verification evidence here as work proceeds.
+The initial API provides a liveness endpoint and a locked restore, build, and
+loopback test path. PostgreSQL, identity readiness, and secret delivery remain
+to be implemented and verified.
 
 ### Completion Evidence
 
