@@ -50,7 +50,8 @@ dotnet run --project tests/Backend.PersistenceChecks/Backend.PersistenceChecks.c
 ```
 
 The checks apply the migration, insert synthetic records, and exercise default and
-example role provisioning, including concurrent and repeated calls. They refuse a
+example role provisioning and claimable-account creation, including concurrent
+calls and rollback. They refuse a
 database without the required prefix or with existing tables in its public
 schema. They do not create or delete the database; remove the disposable resource
 afterward. Never point the checks at an application database.
@@ -66,6 +67,9 @@ The design-time context uses placeholder connection details solely to build the
 model. The API does not yet load a database connection or apply migrations at startup.
 The role provisioner is not yet exposed through a setup command; its required
 default and optional examples are exercised through the persistence checks.
+The account provisioner creates pending passwordless, claimable accounts with an
+enabled default role. It does not expose an API, send invitations, or implement
+password-based account creation.
 
 ## Organization
 

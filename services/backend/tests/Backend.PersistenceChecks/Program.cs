@@ -36,11 +36,59 @@ await using (var db = new IdentityContext(options))
 
 await using (var db = new IdentityContext(options))
 {
+  var provisioner = new AccountProvisioner(db);
+  foreach (var invalidAddress in new[] { "", "not-an-address" })
+  {
+    try
+    {
+      await provisioner.CreateClaimableAccountAsync(invalidAddress, null);
+      throw new InvalidOperationException("Invalid email was accepted.");
+    }
+    catch (ArgumentException)
+    {
+      // Invalid input must be rejected before account creation.
+    }
+  }
+  try
+  {
+    await provisioner.CreateClaimableAccountAsync("valid@example.test", new string('x', 151));
+    throw new InvalidOperationException("An oversized username was accepted.");
+  }
+  catch (ArgumentException)
+  {
+    // An oversized username must not reach the database.
+  }
+}
+
+await using (var db = new IdentityContext(options))
+{
+  try
+  {
+    await new AccountProvisioner(db).CreateClaimableAccountAsync("pending@example.test", null);
+    throw new InvalidOperationException("Account provisioning accepted a missing default role.");
+  }
+  catch (InvalidOperationException exception) when (exception.Message.Contains("default role is required"))
+  {
+    // Account creation must fail before saving any account.
+  }
+}
+
+await using (var db = new IdentityContext(options))
+{
   db.Users.Add(new Account { Email = "unsaved@example.test" });
   try
   {
     await new RoleProvisioner(db).EnsureDefaultRoleAsync();
     throw new InvalidOperationException("Provisioning accepted a context with pending changes.");
+  }
+  catch (InvalidOperationException exception) when (exception.Message.Contains("without pending changes"))
+  {
+    // The unrelated account must remain unsaved.
+  }
+  try
+  {
+    await new AccountProvisioner(db).CreateClaimableAccountAsync("invited@example.test", null);
+    throw new InvalidOperationException("Account provisioning accepted a context with pending changes.");
   }
   catch (InvalidOperationException exception) when (exception.Message.Contains("without pending changes"))
   {
@@ -100,6 +148,117 @@ await using (var db = new IdentityContext(options))
         claim.ClaimType == "permission" && claim.ClaimValue == "example.read") != 1)
   {
     throw new InvalidOperationException("Repeated provisioning changed an existing role or its grants.");
+  }
+}
+
+Account invited;
+await using (var db = new IdentityContext(options))
+{
+  invited = await new AccountProvisioner(db).CreateClaimableAccountAsync(
+    "  invited@example.test  ", "  invited  ");
+}
+
+await using (var db = new IdentityContext(options))
+{
+  var saved = await db.Users.SingleAsync(item => item.Id == invited.Id);
+  if (saved.Email != "invited@example.test" || saved.UserName != "invited" ||
+      saved.State != Account.PendingVerification || !saved.Claimable ||
+      saved.EmailVerifiedAt is not null || saved.PasswordHash is not null || saved.IsSuperuser ||
+      string.IsNullOrEmpty(saved.SecurityStamp) ||
+      await db.UserRoles.CountAsync(item => item.UserId == saved.Id &&
+        item.RoleId == defaultRole.Id && item.Enabled) != 1)
+  {
+    throw new InvalidOperationException("Claimable account provisioning did not preserve the baseline invariants.");
+  }
+}
+
+await using (var db = new IdentityContext(options))
+{
+  try
+  {
+    await new AccountProvisioner(db).CreateClaimableAccountAsync("other@example.test", "invited");
+    throw new InvalidOperationException("Duplicate usernames must not create an account.");
+  }
+  catch (DbUpdateException exception) when (exception.InnerException is PostgresException postgres &&
+                                             postgres.SqlState == "23505")
+  {
+    // A duplicate username must fail without creating an account.
+  }
+}
+
+await using (var db = new IdentityContext(options))
+{
+  if (await db.Users.AnyAsync(item => item.Email == "other@example.test"))
+  {
+    throw new InvalidOperationException("A rejected username left an account behind.");
+  }
+}
+
+var attempts = await Task.WhenAll(Enumerable.Range(0, 3).Select(async _ =>
+{
+  await using var db = new IdentityContext(options);
+  try
+  {
+    await new AccountProvisioner(db).CreateClaimableAccountAsync("race@example.test", null);
+    return true;
+  }
+  catch (DbUpdateException exception) when (exception.InnerException is PostgresException postgres &&
+                                             postgres.SqlState == "23505")
+  {
+    return false;
+  }
+}));
+if (attempts.Count(success => success) != 1)
+{
+  throw new InvalidOperationException("Concurrent account creation must admit only one email.");
+}
+
+await using (var db = new IdentityContext(options))
+{
+  var racingAccount = await db.Users.SingleAsync(item => item.Email == "race@example.test");
+  if (await db.UserRoles.CountAsync(item => item.UserId == racingAccount.Id && item.Enabled) != 1)
+  {
+    throw new InvalidOperationException("The surviving account must have one enabled default role.");
+  }
+  await db.Database.ExecuteSqlRawAsync("""
+    CREATE FUNCTION test_reject_role_assignment() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN
+      RAISE EXCEPTION 'synthetic role assignment failure' USING ERRCODE = '23514';
+    END;
+    $$;
+    CREATE TRIGGER test_reject_role_assignment BEFORE INSERT ON "AspNetUserRoles"
+      FOR EACH ROW EXECUTE FUNCTION test_reject_role_assignment();
+    """);
+}
+
+try
+{
+  await using var db = new IdentityContext(options);
+  try
+  {
+    await new AccountProvisioner(db).CreateClaimableAccountAsync("rollback@example.test", null);
+    throw new InvalidOperationException("The synthetic assignment failure did not occur.");
+  }
+  catch (DbUpdateException exception) when (exception.InnerException is PostgresException postgres &&
+                                             postgres.SqlState == "23514")
+  {
+    // The database transaction must roll back the account insert.
+  }
+}
+finally
+{
+  await using var db = new IdentityContext(options);
+  await db.Database.ExecuteSqlRawAsync("""
+    DROP TRIGGER IF EXISTS test_reject_role_assignment ON "AspNetUserRoles";
+    DROP FUNCTION IF EXISTS test_reject_role_assignment();
+    """);
+}
+
+await using (var db = new IdentityContext(options))
+{
+  if (await db.Users.AnyAsync(item => item.Email == "rollback@example.test"))
+  {
+    throw new InvalidOperationException("Account creation was not rolled back after assignment failure.");
   }
 }
 
@@ -203,7 +362,7 @@ await using (var db = new IdentityContext(options))
   }
 }
 
-Console.WriteLine("PostgreSQL migration, identity constraints, and role provisioning passed.");
+Console.WriteLine("PostgreSQL identity, account, and role provisioning checks passed.");
 
 async Task ExpectDatabaseError(string code, Action<IdentityContext> arrange)
 {
