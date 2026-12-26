@@ -51,8 +51,18 @@ cover every public completion path.
 - [ ] Limit recovery-code replacement and email-change requests to five per hour
   per account, email-change completion to 20 per minute per account, reactivation
   requests to 10 per hour per client IP and three per hour per account key, and
-  reactivation completion to 20 per minute per client IP. Set and document limits
-  for the remaining public and MFA actions before publishing their routes.
+  reactivation completion to 20 per minute per client IP.
+- [ ] Limit sign-in requests to 30 per minute per client IP. Limit failed password
+  and MFA authentication attempts to 10 per minute per client IP and five per
+  five minutes per account and authentication action; clear the applicable
+  rolling account limit after successful authentication. Keep the separate
+  persistent authenticator failure ceiling.
+- [ ] Limit password-reset requests to 20 per minute per client IP and five per
+  minute per account key, reset completion to 20 per minute per client IP,
+  password changes to five per minute per account, and reauthentication to 10 per
+  minute per account. Apply a 10-second cooldown per normalized email address to
+  verification email delivery and document limits for any other public or MFA
+  actions before publishing their routes.
 - [ ] Verify shared-limit updates are atomic, expired state is cleaned up, and
   the selected store handles expected load. Test unavailable and lost-state
   behavior without silently reverting to per-process limits. Define and test how

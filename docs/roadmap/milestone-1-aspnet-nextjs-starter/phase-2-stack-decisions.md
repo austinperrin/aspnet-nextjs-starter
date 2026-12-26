@@ -15,9 +15,9 @@ identity, adoption path, and milestone requirements. Follow the
 
 ### Requirements and application architecture
 
-- [ ] Review the milestone's user, administrator, security, operations, and
+- [x] Review the milestone's user, administrator, security, operations, and
   adoption requirements; map each to a phase and verification task.
-- [ ] Identify missing or conflicting requirements and resolve them before selecting implementations.
+- [x] Identify missing or conflicting requirements and resolve them before selecting implementations.
 - [x] Review supported .NET, ASP.NET Core, Node.js, Next.js, React, and TypeScript versions
   and support windows; document selected versions and update policy.
 - [x] Decide the service layout, frontend rendering boundaries, and independent deployment boundaries.
@@ -39,7 +39,7 @@ identity, adoption path, and milestone requirements. Follow the
   identifiers and administrator bootstrap specified in Phase 3.
 - [x] Specify account states, role assignments, permission grants, and the attribute-policy example.
 - [x] Specify registration, verification, account claim, sign-in, sign-out, and recovery contracts.
-- [ ] Specify session lifetime, revocation, reauthentication, lockouts, and request limits.
+- [x] Specify session lifetime, revocation, reauthentication, lockouts, and request limits.
 - [x] Specify MFA requirements, authenticator enrollment, passkeys, recovery, and audit events.
 - [x] Review the passkey integration direction and feasibility evidence against
   the required account, session, challenge, and recovery boundaries. Review the
@@ -53,24 +53,24 @@ identity, adoption path, and milestone requirements. Follow the
 - [x] Record decisions and consequences in ADRs, update their index, and obtain approval.
 - [x] Review the account and security baseline targets with the decision owner;
   document and approve any deviation before changing dependent phase requirements.
-- [ ] Review each later phase against the accepted decisions and break down any unresolved task
+- [x] Review each later phase against the accepted decisions and break down any unresolved task
   before marking its prerequisites complete.
 
 ## Review Checklist
 
-- [ ] Trace each required outcome to implementation, tests, or a reviewed
+- [x] Trace each required outcome to implementation, tests, or a reviewed
   decision; record any approved deviations and verification limits.
-- [ ] Run applicable checks and review the results.
-- [ ] Confirm documentation and decisions match the delivered work.
-- [ ] Review the phase outcome against its goal and prerequisites.
+- [x] Run applicable checks and review the results.
+- [x] Confirm documentation and decisions match the delivered work.
+- [x] Review the phase outcome against its goal and prerequisites.
 
 ## Exit Criteria
 
-- [ ] Required decisions are approved and unresolved adopter choices are explicit.
-- [ ] The application, identity, account-security, and authentication ADRs are
+- [x] Required decisions are approved and unresolved adopter choices are explicit.
+- [x] The application, identity, account-security, and authentication ADRs are
   registered and accepted, and ADR-0002 has an approved outcome before the
   implementation that depends on each decision begins.
-- [ ] Link evidence that the result was reviewed and delivered.
+- [x] Link evidence that the result was reviewed and delivered.
 
 ## Progress and Evidence
 
@@ -103,8 +103,7 @@ the architectural decisions. Keep their phase tasks open until verified.
 ### Milestone Outcome Trace
 
 This trace points to the work and verification checklists. It does not establish
-that implementation or verification is complete.
-Reconcile the detailed tasks with accepted decisions before completing Phase 2.
+that application implementation or verification is complete.
 
 | Required outcome | Implementation and verification |
 | :--- | :--- |
@@ -232,7 +231,10 @@ was subsequently accepted; the application integration remains unverified; see
 
 ### Completion Evidence
 
-No completion evidence recorded yet.
+The [decision log](../../adr/README.md) records the approved outcomes; the
+implementation phases above retain their delivery and verification tasks. The
+maintainer reviewed the decisions and approved their outcomes on 2026-12-25.
+The phase remains in progress until its delivery pull request is merged.
 
 ## Related Documents
 
