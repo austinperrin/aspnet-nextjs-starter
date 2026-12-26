@@ -1,5 +1,6 @@
 using Backend.Api.Configuration;
 using Backend.Api.Identity;
+using Backend.Api.Operations;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.DataProtection.KeyManagement;
 using Microsoft.AspNetCore.Identity;
@@ -36,9 +37,12 @@ await using (var probe = new NpgsqlConnection(connectionString))
 }
 
 var options = new DbContextOptionsBuilder<IdentityContext>().UseNpgsql(connectionString).Options;
+using (var client = new HttpClient(new SyntheticScreeningHandler(HttpStatusCode.OK)))
 await using (var db = new IdentityContext(options))
 {
-  await db.Database.MigrateAsync();
+  if (await SetupCommands.RunAsync("migrate", db, TextWriter.Null,
+      () => Task.FromResult<(string, string)?>(null), new PasswordScreening(client)) != 0)
+    throw new InvalidOperationException("The setup migration failed.");
 }
 
 using var originalCertificate = CreateTestCertificate("original");
@@ -207,13 +211,17 @@ await using (var db = new IdentityContext(options))
 await Task.WhenAll(Enumerable.Range(0, 3).Select(async _ =>
 {
   await using var db = new IdentityContext(options);
-  await new RoleProvisioner(db).EnsureDefaultRoleAsync();
+  if (await SetupCommands.RunAsync("roles", db, TextWriter.Null,
+      () => Task.FromResult<(string, string)?>(null), new PasswordScreening(screeningClient)) != 0)
+    throw new InvalidOperationException("Default role setup failed.");
 }));
 
 await Task.WhenAll(Enumerable.Range(0, 3).Select(async _ =>
 {
   await using var db = new IdentityContext(options);
-  await new RoleProvisioner(db).EnsureExampleRolesAsync();
+  if (await SetupCommands.RunAsync("example-roles", db, TextWriter.Null,
+      () => Task.FromResult<(string, string)?>(null), new PasswordScreening(screeningClient)) != 0)
+    throw new InvalidOperationException("Example role setup failed.");
 }));
 
 Role defaultRole;
@@ -378,18 +386,17 @@ await using (var db = new IdentityContext(options))
 var adminAttempts = await Task.WhenAll(Enumerable.Range(0, 3).Select(async index =>
 {
   await using var db = new IdentityContext(options);
-  return await new AdministratorProvisioner(db, new PasswordScreening(screeningClient))
-    .CreateFirstAsync($"admin-{index}@example.test", administratorPassword);
+  return await SetupCommands.RunAsync("administrator", db, TextWriter.Null,
+    () => Task.FromResult<(string, string)?>(($"admin-{index}@example.test", administratorPassword)),
+    new PasswordScreening(screeningClient));
 }));
-if (adminAttempts.Count(item => item.Status == AdministratorProvisioningStatus.Created) != 1 ||
-    adminAttempts.Count(item => item.Status == AdministratorProvisioningStatus.SuperuserAlreadyExists) != 2)
+if (adminAttempts.Count(item => item == 0) != 1 || adminAttempts.Count(item => item == 1) != 2)
   throw new InvalidOperationException("Concurrent bootstrap must create exactly one superuser.");
 
 await using (var db = new IdentityContext(options))
 {
   var admin = await db.Users.SingleAsync(item => item.IsSuperuser);
-  if (admin.Id != adminAttempts.Single(item => item.Status == AdministratorProvisioningStatus.Created).AccountId ||
-      admin.State != Account.PendingVerification || admin.EmailVerifiedAt is not null || admin.Claimable ||
+  if (admin.State != Account.PendingVerification || admin.EmailVerifiedAt is not null || admin.Claimable ||
       admin.PasswordHash is null ||
       PasswordHashing.Create().VerifyHashedPassword(admin, admin.PasswordHash, administratorPassword) ==
         PasswordVerificationResult.Failed ||

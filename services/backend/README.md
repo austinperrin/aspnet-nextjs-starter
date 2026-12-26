@@ -40,8 +40,8 @@ python3 -m unittest discover -s tests -v
 ```
 
 The Python tests start a separate local API process and check its liveness response,
-an unknown route, and the database test destination guards. They do not exercise
-authentication or deployment configuration.
+an unknown route, setup command failures, and the database test destination guards.
+They do not exercise authentication or deployment configuration.
 
 The security checks use synthetic passwords and a simulated screening service;
 they verify the Argon2id hasher, existing Identity hash verification, and safe
@@ -76,17 +76,14 @@ dotnet tool run dotnet-ef migrations script --project Backend.Api/Backend.Api.cs
 
 The design-time context uses placeholder connection details solely to build the
 model. The API does not yet load a database connection or apply migrations at startup.
-The role provisioner is not yet exposed through a setup command; its required
-default and optional examples are exercised through the persistence checks.
 The account provisioner creates pending passwordless, claimable accounts with an
 enabled default role. It does not expose an API, send invitations, or implement
 password-based account creation.
 
 The first-administrator provisioner screens and hashes the password, serializes
 bootstrap attempts, and creates a superuser and enabled default-role assignment
-in one transaction. The account starts pending with an unverified email. A
-private-input setup command and the email-verification and sign-in paths are not
-yet available.
+in one transaction. The account starts pending with an unverified email;
+email-verification and sign-in paths are not yet available.
 
 The data protection setup can persist keys in PostgreSQL using a certificate with
 a private key, a stable application name, and previous certificates when needed
@@ -95,10 +92,35 @@ certificate delivery, and operational recovery remain to be implemented.
 
 Password screening and hashing components are available for future credential
 creation. Screening accepts 15 or more Unicode characters and at most 1,024 UTF-8
-bytes. They are not yet connected to account creation or sign-in. A caller
+bytes. They are connected to administrator setup but not to sign-in. A caller
 must treat an unavailable screening service as a retry, use a bounded timeout,
 and avoid logging lookup requests or passwords. Apply the same policy to every
 path that creates or changes a local password.
+
+## Database Setup
+
+On a Unix host, setup reads a JSON runtime file named by the absolute path in
+`BACKEND_RUNTIME_FILE`. The file must be outside the repository, contain one
+`databaseConnection` string, contain no symbolic links in its path, and deny all
+group and other access. Deliver it
+through the approved secret boundary; keep credentials out of the project and
+command arguments. Setup requires a trusted, private parent directory. File
+ownership, directory protection, and agent lifecycle are not yet verified by the
+application and remain part of the configuration work.
+
+With the runtime file already delivered, run the commands in order:
+
+```sh
+dotnet run --project Backend.Api/Backend.Api.csproj --no-build --no-restore -- setup migrate
+dotnet run --project Backend.Api/Backend.Api.csproj --no-build --no-restore -- setup roles
+dotnet run --project Backend.Api/Backend.Api.csproj --no-build --no-restore -- setup administrator
+```
+
+Use `setup example-roles` separately for the optional example roles. Administrator
+setup requires an interactive terminal, confirms the password without echoing it,
+and requires access to the password screening service. It creates a pending,
+unverified account; verification and sign-in are not available yet. The file
+checks do not establish an OpenBao integration or clean up the file.
 
 ## Organization
 

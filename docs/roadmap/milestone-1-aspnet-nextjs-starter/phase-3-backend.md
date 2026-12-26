@@ -41,7 +41,7 @@ implementation begins.
 - [ ] Prompt privately for the first administrator's credentials, validate them,
   and refuse creation if a superuser already exists or no default role is ready.
   Serialize concurrent bootstrap attempts and test that at most one succeeds.
-- [ ] Add required baseline role provisioning and separate optional example-role provisioning.
+- [x] Add required baseline role provisioning and separate optional example-role provisioning.
 - [ ] Require exactly one default role and provide four permission-free example
   roles; do not assign product permissions through those examples.
 - [ ] Enforce at most one default role and one assignment per account and role
@@ -143,7 +143,10 @@ The first-administrator provisioning service checks the password, serializes
 concurrent attempts, and creates a pending, unverified superuser and enabled
 default-role assignment together. Disposable PostgreSQL checks cover missing
 roles, screening failure, concurrent attempts, and rollback. A private-input
-command, runtime configuration, and verification and sign-in remain open.
+setup command now runs migrations, role provisioning, and administrator creation
+using a private runtime file. File ownership and directory protection, agent
+delivery and cleanup, runtime application configuration, and verification and
+sign-in remain open.
 
 The initial model uses ASP.NET Core Identity and Entity Framework Core 10.0.16,
 the PostgreSQL provider 10.0.3, Data Protection Entity Framework Core 10.0.16,
