@@ -4,7 +4,7 @@
 
 * **Status**: Proposed
 * **Date**: 2026-11-09
-* **Authors**: @austinperrin
+* **Authors**: Repository maintainers
 * **Deciders**: Pending assignment by the project
 
 ## 1. Context and Problem Statement

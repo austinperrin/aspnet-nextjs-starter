@@ -9,7 +9,7 @@
 **Prerequisites:** [Phase 3](phase-3-backend.md) supplies the backend baseline; the decisions in [Phase 2](phase-2-stack-decisions.md) govern the security design.
 The identity and authorization, account-security, and authentication-implementation
 ADRs must be accepted before their dependent work begins. The durations and limits
-below are baseline targets to review and approve in those ADRs.
+below are baseline targets under those decisions.
 
 ## Development Checklist
 
@@ -43,6 +43,16 @@ cover every public completion path.
 - [ ] Apply action limits to registration, verification, sign-in, recovery, and
   MFA challenges across workers. Test account and address limits separately,
   concurrent requests, shared-state failure, and limit expiry.
+- [ ] Apply these baseline action limits: registration requests at 20 per hour
+  per client IP and three per hour per account key; registration completion at 20
+  per minute per client IP; claim requests at 10 per hour per client IP and three
+  per hour per account key; claim checks at 40 per minute per client IP; and claim
+  completion at 20 per minute per client IP.
+- [ ] Limit recovery-code replacement and email-change requests to five per hour
+  per account, email-change completion to 20 per minute per account, reactivation
+  requests to 10 per hour per client IP and three per hour per account key, and
+  reactivation completion to 20 per minute per client IP. Set and document limits
+  for the remaining public and MFA actions before publishing their routes.
 - [ ] Verify shared-limit updates are atomic, expired state is cleaned up, and
   the selected store handles expected load. Test unavailable and lost-state
   behavior without silently reverting to per-process limits. Define and test how
@@ -95,8 +105,8 @@ cover every public completion path.
 
 ### Authentication assurance
 
-- [ ] Implement MFA eligibility rules for privileged and assigned accounts.
-- [ ] Require MFA for privileged accounts and accounts assigned a role requiring
+- [ ] Implement MFA eligibility rules for superusers and assigned accounts.
+- [ ] Require MFA for superusers by default and accounts assigned a role requiring
   MFA. After password sign-in, restrict a required account without a usable factor
   to enrollment until a factor is established.
 - [ ] Allow an optional account with no enrolled factor to use password-only access;
@@ -189,6 +199,8 @@ cover every public completion path.
 - [ ] Inventory exposed account and factor routes, including library-provided
   endpoints; test that alternate routes cannot bypass eligibility, MFA, recovery
   code storage, request limits, or the persistent authenticator failure ceiling.
+- [ ] Verify social sign-in, passwordless passkey sign-in, remembered-browser MFA
+  bypass, and automatic email-based account linking are not enabled in the baseline.
 
 ## Review Checklist
 

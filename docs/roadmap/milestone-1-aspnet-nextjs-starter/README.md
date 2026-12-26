@@ -22,16 +22,15 @@ Build a reusable application foundation with the account, security, and
 administration capabilities described in the phase plans. Product models, domain
 roles and attributes, tenancy, external identity integrations, production mail,
 hosting, and infrastructure remain project-specific choices unless a reviewed
-decision establishes otherwise. The application architecture, runtime versions,
-and secret delivery remain open until their decisions are approved.
+decision establishes otherwise. The application architecture, runtime lines,
+and secret-delivery direction are recorded in the decision log; implementation
+and verification remain open.
 
-The phase checklists state the functional and security baseline to be reviewed
-when drafting the application decisions. Specific durations and limits in those
-checklists are required baseline targets for that review, not accepted ADR
-outcomes. Record and approve any change to those targets before implementing it.
-Technology choices and package selections remain open until their ADRs are
-accepted. Each phase identifies the decisions it depends on without assuming a
-record exists before it is created.
+The phase checklists state the functional and security baseline and its
+verification. Specific durations and limits are required targets under the
+accepted decisions. Record and approve any change before implementing it. Exact
+dependency patches and integration details remain subject to review as they are
+introduced; acceptance does not establish that the implementation works.
 
 ## Milestone Readiness
 
@@ -58,7 +57,7 @@ The repository foundation and initialization were merged in
 [PR #1](https://github.com/austinperrin/aspnet-nextjs-starter/pull/1). Phase 1
 reviewed the starter identity, repository controls, and adopter setup in
 [PR #2](https://github.com/austinperrin/aspnet-nextjs-starter/pull/2). Phase 2
-is preparing application and operational decisions. The repository contains no
+has recorded application and operational decisions. The repository contains no
 application baseline yet. Phase estimates and delivery targets are not committed.
 
 Automated browser journeys are included during development so they can verify

@@ -240,6 +240,10 @@ class ProjectInitializationTests(unittest.TestCase):
     self.assertTrue((self.root / 'docs/roadmap/milestone-1-application-baseline.md').exists())
     for name in retained:
       self.assertEqual((self.root / name).read_bytes(), originals[name])
+    for decision in (self.root / 'docs/adr').glob('*.md'):
+      content = decision.read_text()
+      self.assertNotIn('milestone-1-aspnet-nextjs-starter/', content, decision.name)
+      self.assertNotIn('@austinperrin', content, decision.name)
     roadmap = (self.root / 'docs/roadmap/README.md').read_text()
     self.assertIn('milestone-1-application-baseline.md', roadmap)
     self.assertNotIn('milestone-1-aspnet-nextjs-starter/', roadmap)

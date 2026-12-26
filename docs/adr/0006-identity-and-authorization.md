@@ -2,10 +2,11 @@
 
 [Docs](../README.md) > [ADR](README.md) > ADR-0006
 
-* **Status**: Proposed
+* **Status**: Accepted
 * **Date**: 2026-12-23
 * **Authors**: Repository maintainers
 * **Deciders**: Repository maintainers
+* **Approval Date**: 2026-12-25
 
 ## 1. Context and Problem Statement
 
@@ -17,7 +18,7 @@ authentication implementation, factor security, and secret delivery require
 separate decisions.
 
 The [roadmap](../roadmap/README.md) records the required behaviors and baseline
-targets. They are inputs to this review, not an accepted implementation choice.
+targets and the implementation and verification work for this decision.
 
 ## 2. Decision Drivers
 
@@ -101,7 +102,7 @@ decision must define its implementation and interaction with session expiry.
 
 ## 4. Decision Outcome
 
-**Pending.** For review, the proposed direction is:
+**Selected approach:**
 
 - Own the account model and first migration in the application, with a UUID
   identifier independent of email or username. Use email as the local login,
@@ -137,7 +138,7 @@ decision must define its implementation and interaction with session expiry.
 
 The lifecycle needs the following transitions and denial behavior:
 
-| Starting state or request | Proposed behavior |
+| Starting state or request | Required behavior |
 | :--- | :--- |
 | Public registration | An email-first request creates no account or password until the recipient completes a valid setup link; completion creates a verified account with the default role and leaves the recipient signed out. |
 | Existing or unknown address | Return generic public registration and recovery responses. Notify existing accounts on registration; do not send a reset message for an unknown address. |
@@ -148,17 +149,15 @@ The lifecycle needs the following transitions and denial behavior:
 | Self-deactivated account | Verified self-service reactivation may restore an eligible account. |
 | Suspended account | Only an authorized administrator may restore it; unverified local accounts return to pending and eligible verified accounts return to active. Password recovery and self-service reactivation do not clear suspension. |
 
-Before acceptance, review the account contract, permission representation,
-management boundaries, and declined alternatives; approve any changes to the
-roadmap targets. Implement and verify framework integration and physical database
-constraints in Phases 3 and 4. This proposal does not authorize implementation.
+Implement and verify framework integration and physical database constraints.
+Approve changes to the requirements before implementing them.
 
 ## 5. Consequences and Trade-offs
 
 - **Expected benefits**: A stable account identifier and explicit state support
   future extension, while application-owned policy keeps authorization enforceable
   at the API boundary and protects management operations.
-- **Costs and risks to review**: The application owns migrations, account-state
+- **Accepted costs and risks**: The application owns migrations, account-state
   transitions, grant policy, and recovery. Framework integration and every exposed
   management path need security and concurrency verification.
 - **Alternatives**: Framework defaults alone may not satisfy the account and
@@ -169,18 +168,17 @@ constraints in Phases 3 and 4. This proposal does not authorize implementation.
 
 ## 6. Implementation and Verification
 
-Repository maintainers must review and approve the decision before dependent
-implementation. The [roadmap](../roadmap/README.md) tracks the account model,
+The [roadmap](../roadmap/README.md) tracks the account model,
 API and frontend workflows, and their verification. Review the first migration,
 bootstrap, case-insensitive uniqueness, lifecycle and recovery, role and
 attribute allow and deny paths, list filtering, grant boundaries, and changes to
 existing sessions. Verify cross-browser setup, expired and reused links, and
 concurrent completion and confirmation. Record implementation evidence as work
-is delivered; the Proposed status does not authorize selecting a package.
+is delivered.
 
 ## Related Documents
 
 - [Architecture Decision Records (ADRs) index](README.md) - Decision history.
 - [Application baseline](0005-aspnet-nextjs-application-baseline.md) - Runtime and service boundaries.
-- [Secret management](0002-secret-management.md) - Pending secret-delivery decision.
+- [Secret management](0002-secret-management.md) - Secret-delivery decision.
 - [Roadmap](../roadmap/README.md) - Application outcomes and delivery progress.

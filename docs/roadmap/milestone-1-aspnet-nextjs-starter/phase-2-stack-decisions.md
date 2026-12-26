@@ -18,12 +18,12 @@ identity, adoption path, and milestone requirements. Follow the
 - [ ] Review the milestone's user, administrator, security, operations, and
   adoption requirements; map each to a phase and verification task.
 - [ ] Identify missing or conflicting requirements and resolve them before selecting implementations.
-- [ ] Review supported .NET, ASP.NET Core, Node.js, Next.js, React, and TypeScript versions
+- [x] Review supported .NET, ASP.NET Core, Node.js, Next.js, React, and TypeScript versions
   and support windows; document selected versions and update policy.
-- [ ] Decide the service layout, frontend rendering boundaries, and independent deployment boundaries.
-- [ ] Decide PostgreSQL access, schema migration, local setup, and test database strategy.
-- [ ] Decide package managers, dependency resolution files, update coverage, and license review.
-- [ ] Decide browser-to-API routing, origin, session, and request-forgery protection boundaries.
+- [x] Decide the service layout, frontend rendering boundaries, and independent deployment boundaries.
+- [x] Decide PostgreSQL access, schema migration, local setup, and test database strategy.
+- [x] Decide package managers, dependency resolution files, update coverage, and license review.
+- [x] Decide browser-to-API routing, origin, session, and request-forgery protection boundaries.
 
 ### Identity, authorization, and operations
 
@@ -35,23 +35,23 @@ identity, adoption path, and milestone requirements. Follow the
   reauthentication, MFA, recovery, audit, and the baseline targets in Phase 4.
 - [x] Draft a Proposed authentication-implementation ADR covering package and
   route ownership, shared limits, trusted proxies, factor storage, and recovery.
-- [ ] Decide the account model and initial migration needed to provide the account
+- [x] Decide the account model and initial migration needed to provide the account
   identifiers and administrator bootstrap specified in Phase 3.
-- [ ] Specify account states, role assignments, permission grants, and the attribute-policy example.
-- [ ] Specify registration, verification, account claim, sign-in, sign-out, and recovery contracts.
+- [x] Specify account states, role assignments, permission grants, and the attribute-policy example.
+- [x] Specify registration, verification, account claim, sign-in, sign-out, and recovery contracts.
 - [ ] Specify session lifetime, revocation, reauthentication, lockouts, and request limits.
-- [ ] Specify MFA requirements, authenticator enrollment, passkeys, recovery, and audit events.
-- [ ] Review the passkey integration direction and feasibility evidence against
+- [x] Specify MFA requirements, authenticator enrollment, passkeys, recovery, and audit events.
+- [x] Review the passkey integration direction and feasibility evidence against
   the required account, session, challenge, and recovery boundaries. Review the
   actual dependency and verify the application integration in Phase 4.
-- [ ] Specify administrator delegation, grant boundaries, self-lockout, and last-administrator safeguards.
-- [ ] Review [ADR-0002](../../adr/0002-secret-management.md); record and approve secret-delivery
+- [x] Specify administrator delegation, grant boundaries, self-lockout, and last-administrator safeguards.
+- [x] Review [ADR-0002](../../adr/0002-secret-management.md); record and approve secret-delivery
   requirements and the selected approach before implementing one.
-- [ ] Decide test mail delivery, production mail integration boundary, and local test isolation.
+- [x] Decide test mail delivery, production mail integration boundary, and local test isolation.
 - [x] Record choices left to adopters, including product roles, tenancy, external identity,
   hosting, production infrastructure, and release versioning.
-- [ ] Record decisions and consequences in ADRs, update their index, and obtain approval.
-- [ ] Review the account and security baseline targets with the decision owner;
+- [x] Record decisions and consequences in ADRs, update their index, and obtain approval.
+- [x] Review the account and security baseline targets with the decision owner;
   document and approve any deviation before changing dependent phase requirements.
 - [ ] Review each later phase against the accepted decisions and break down any unresolved task
   before marking its prerequisites complete.
@@ -76,34 +76,34 @@ identity, adoption path, and milestone requirements. Follow the
 
 See the [roadmap schedule](../README.md#schedule) for status and dates. Record
 reviewed changes, blockers, and verification evidence here as work proceeds. The
-application-baseline proposal is [ADR-0005](../../adr/0005-aspnet-nextjs-application-baseline.md),
-the identity proposal is [ADR-0006](../../adr/0006-identity-and-authorization.md),
-the account-security proposal is [ADR-0007](../../adr/0007-account-security-and-mfa.md),
-and the authentication implementation proposal is
-[ADR-0008](../../adr/0008-account-authentication-implementation.md). Their
-outcomes and the remaining operational choices are open.
+application-baseline decision is [ADR-0005](../../adr/0005-aspnet-nextjs-application-baseline.md),
+the identity decision is [ADR-0006](../../adr/0006-identity-and-authorization.md),
+the account-security decision is [ADR-0007](../../adr/0007-account-security-and-mfa.md),
+and the authentication implementation decision is
+[ADR-0008](../../adr/0008-account-authentication-implementation.md).
+The maintainer approved these outcomes and [ADR-0002](../../adr/0002-secret-management.md)
+on 2026-12-25. Implementation and application-level verification remain open.
 
-### Decision Review Status
+### Decision Handoff
 
-| Decision | Remaining review before acceptance |
+| Decision | Implementation and verification handoff |
 | :--- | :--- |
-| [Secret management](../../adr/0002-secret-management.md) | Review the proposed local, CI, and deployment boundaries and key-ring direction; integration and operational tests are tracked in Phase 3. |
-| [Application baseline](../../adr/0005-aspnet-nextjs-application-baseline.md) | Review the proposed runtime lines, service layout, database access, package managers, and browser routing; verify exact dependencies and lint coverage during implementation. |
-| [Identity and authorization](../../adr/0006-identity-and-authorization.md) | Review the proposed account model, lifecycle, roles, permissions, and management boundaries; verify framework integration in Phases 3 and 4. |
-| [Account security and MFA](../../adr/0007-account-security-and-mfa.md) | Approve security targets, password screening, session and confirmation policy, factor handling, and recovery responsibilities. |
-| [Authentication implementation](../../adr/0008-account-authentication-implementation.md) | Review proposed flow and factor ownership, shared limits, proxy trust, and mail boundaries; review dependencies and verify integration in Phase 4. |
+| [Secret management](../../adr/0002-secret-management.md) | Implement the local, CI, and deployment boundaries and verify the key ring in Phase 3. |
+| [Application baseline](../../adr/0005-aspnet-nextjs-application-baseline.md) | Implement the runtime, service, database, and browser boundaries; review dependencies and lint coverage during delivery. |
+| [Identity and authorization](../../adr/0006-identity-and-authorization.md) | Implement the account, lifecycle, permission, and management boundaries in Phases 3 and 4. |
+| [Account security and MFA](../../adr/0007-account-security-and-mfa.md) | Implement and test security, session, factor, and recovery policies in Phase 4. |
+| [Authentication implementation](../../adr/0008-account-authentication-implementation.md) | Implement and verify curated flows, shared limits, proxy trust, and mail boundaries in Phase 4. |
 
-After decisions are approved, reconcile the later phase checklists with their
-outcomes, record any approved deviations, and complete the phase review and handoff.
-The proposals identify architectural directions for review. Exact package patches,
+Reconcile the later phase checklists with the accepted outcomes, record any
+approved deviations, and complete the phase review and handoff. Exact package patches,
 deployment-specific configuration, and application integration tests belong in
 the implementation phases; their completion is not a prerequisite to reviewing
 the architectural decisions. Keep their phase tasks open until verified.
 
 ### Milestone Outcome Trace
 
-This preliminary trace points to the work and verification checklists. It does
-not establish that the proposed decisions are accepted or that the work is done.
+This trace points to the work and verification checklists. It does not establish
+that implementation or verification is complete.
 Reconcile the detailed tasks with accepted decisions before completing Phase 2.
 
 | Required outcome | Implementation and verification |
@@ -144,7 +144,7 @@ the file after the value changed. The container and its storage were removed.
 This local-only probe did not verify TLS, developer onboarding, secure credential
 issuance or reauthentication, application startup and reload, outage behavior,
 database credential rotation, or the existing manager's configuration. The
-delivery approach remains unselected.
+delivery direction was subsequently accepted; the integration remains unverified.
 
 An isolated .NET 10 project restored the candidate PostgreSQL Entity Framework
 Core provider at version 10.0.3, generated table SQL, and created and read a row
@@ -226,8 +226,8 @@ session implementation. The temporary containers and uploaded probes were remove
 These checks do not establish MFA enforcement, real account or session binding,
 challenge expiry, distributed concurrency, origin and relying-party rejection,
 recovery, or a complete dependency and license review. Repeat and extend the
-checks against the application when those boundaries exist. The candidate and
-the framework integration remain unselected; see
+checks against the application when those boundaries exist. The library direction
+was subsequently accepted; the application integration remains unverified; see
 [ADR-0008](../../adr/0008-account-authentication-implementation.md).
 
 ### Completion Evidence

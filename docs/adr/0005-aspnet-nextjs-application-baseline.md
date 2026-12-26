@@ -2,22 +2,23 @@
 
 [Docs](../README.md) > [ADR](README.md) > ADR-0005
 
-* **Status**: Proposed
+* **Status**: Accepted
 * **Date**: 2026-12-23
 * **Authors**: Repository maintainers
 * **Deciders**: Repository maintainers
+* **Approval Date**: 2026-12-25
 
 ## 1. Context and Problem Statement
 
 The application baseline needs an ASP.NET Core API, a Next.js React
 TypeScript frontend, and PostgreSQL. Developers must be able to run and test
 the services independently and verify their integrated account workflows.
-This record evaluates the boundaries and supporting choices; it does not approve
-versions, packages, deployment infrastructure, or a secret-delivery mechanism.
+This record selects the baseline boundaries and runtime lines. Exact patches,
+deployment infrastructure, and the secret-delivery mechanism are handled separately.
 
 The [roadmap](../roadmap/README.md) defines the expected behavior. Identity and
-security choices require their own records;
-[ADR-0002](0002-secret-management.md) remains Proposed.
+security choices require their own records, including
+[ADR-0002](0002-secret-management.md) for secret delivery.
 
 ## 2. Decision Drivers
 
@@ -63,9 +64,9 @@ decisions. Neither layout alone establishes a secure authentication design.
 ### Runtime and Dependency Resolution
 
 Select compatible .NET, ASP.NET Core, Node.js, Next.js, React, and TypeScript
-versions and review their support windows together. The following candidates
-were reviewed on 2026-12-23; they are not selected versions or evidence that
-the complete dependency set works together.
+versions and review their support windows together. The following version lines
+were reviewed on 2026-12-23. Their selection is not evidence that the complete
+dependency set works together.
 
 | Component | Candidate | Review basis and remaining work |
 | :--- | :--- | :--- |
@@ -78,23 +79,20 @@ the complete dependency set works together.
 Recheck support and security advisories at approval and dependency introduction.
 Choose exact supported patches during the dependency review and record them in
 the relevant manifests and resolution files. Investigate failed compatibility
-checks before accepting a version line; a support table alone is not a successful
-install, build, or integration test.
+checks for each supported platform during implementation; a support table alone
+is not a successful install, build, or integration test.
 
-The frontend lint toolchain also needs a compatible, supported dependency tree.
-[ESLint 9 is end-of-life](https://eslint.org/version-support/). In a preliminary
-Next.js 16.5.3 evaluation, ESLint 10 ran but npm reported peer-dependency
-overrides for `eslint-plugin-import`, `eslint-plugin-jsx-a11y`, and
-`eslint-plugin-react`. Resolve those declared incompatibilities through reviewed
-package updates or another supported lint configuration before selecting the
-toolchain; a passing lint command alone does not resolve the warnings.
+The frontend lint toolchain needs a compatible, supported dependency tree.
+[ESLint 9 is end-of-life](https://eslint.org/version-support/). Resolve declared
+peer-dependency incompatibilities through reviewed package updates or another
+supported lint configuration; a passing lint command alone does not resolve
+peer-dependency warnings.
 
 One candidate is to use the Next.js plugin directly alongside ESLint,
 TypeScript, and React Hooks rules. Next.js documents
 [direct plugin integration](https://nextjs.org/docs/app/api-reference/config/eslint#using-the-plugin-directly).
-A preliminary strict-peer installation and focused rule probes passed for that
-combination. It does not automatically reproduce the full bundled Next.js
-configuration, including its JSX accessibility and import rules. Compare the
+This does not automatically reproduce the full bundled Next.js configuration,
+including its JSX accessibility and import rules. Compare the
 desired rule coverage, choose and verify any additional checks, and complete
 dependency and license review before accepting a configuration. Browser and
 manual accessibility verification remain necessary regardless of static linting.
@@ -102,11 +100,9 @@ manual accessibility verification remain necessary regardless of static linting.
 For those gaps, a further candidate combines
 [`eslint-plugin-react-a11y`](https://github.com/ofri-peretz/eslint/tree/main/packages/eslint-plugin-react-a11y)
 with [`eslint-plugin-import-x`](https://github.com/un-ts/eslint-plugin-import-x)
-and its TypeScript resolver. A preliminary strict-peer probe detected a missing
-image description and an unresolved import while accepting a valid path alias.
-These examples do not establish complete rule equivalence or accessibility
-coverage. Compare rule behavior and maintenance, assess the full dependency
-tree and licenses, and verify actual application workflows before selection.
+and its TypeScript resolver. Compare rule behavior and maintenance, assess the
+full dependency tree and licenses, and verify application workflows before
+selection. Static linting does not establish complete accessibility coverage.
 
 Compare supported package managers and resolution mechanisms for each ecosystem.
 Record the selected tools, runtime requirements, lock or integrity metadata,
@@ -117,14 +113,14 @@ with [lock files and locked restore](https://learn.microsoft.com/en-us/nuget/con
 for the backend, and npm with a committed lockfile and
 [`npm ci`](https://docs.npmjs.com/cli/npm-ci/) for the frontend. Confirm
 dependency update coverage for the actual service directories after manifests exist.
-The frontend candidate includes browser data and an optional platform-specific
-image library with different license terms. Review their terms and the packages
+The frontend dependency tree can include browser data and optional platform-specific
+image libraries with different license terms. Review their terms and the packages
 included in intended distributions, including optional platform dependencies,
-before accepting the dependency set.
+when reviewing the dependency set.
 
 ## 4. Decision Outcome
 
-**Pending.** For review, the proposed direction is:
+**Selected approach:**
 
 - Place independently runnable API and frontend services in `services/backend/`
   and `services/frontend/`, with separate dependencies, configuration, tests,
@@ -135,7 +131,7 @@ before accepting the dependency set.
   compatibility changes before implementation.
 - Use PostgreSQL for development and database-backed CI tests, with isolated
   test resources. Use Entity Framework Core and its
-  [`Npgsql` provider](https://www.npgsql.org/efcore/) as the proposed persistence
+  [`Npgsql` provider](https://www.npgsql.org/efcore/) as the persistence
   and migration path, subject to dependency review and application tests.
 - Use a same-origin `/api/` browser path and evaluate a Next.js rewrite for local
   routing. The [Next.js backend guide](https://nextjs.org/docs/app/guides/backend-for-frontend)
@@ -152,12 +148,9 @@ before accepting the dependency set.
 - Leave production routing, hosting, product data, external identity, and secret
   delivery to their respective project decisions.
 
-Before acceptance, review these version lines, package managers, service and
-browser boundaries, and the reasons for declining alternatives. Track exact
-patches, lint configuration, deployment-specific choices, and application-level
-verification in the implementation phases; accepting an architectural direction
-does not imply those checks have passed. The proposed direction does not authorize
-implementation.
+Track exact patches, lint configuration, deployment-specific choices, and
+application-level verification in the implementation phases. Acceptance of these
+architectural directions does not imply that those checks have passed.
 
 ## 5. Consequences and Trade-offs
 
@@ -165,7 +158,7 @@ implementation.
   PostgreSQL-backed tests exercise the actual persistence behavior. Locked
   dependencies support repeatable installs, and same-origin routing simplifies
   the browser origin boundary.
-- **Costs and risks to review**: Two services and their toolchains need maintenance;
+- **Accepted costs and risks**: Two services and their toolchains need maintenance;
   PostgreSQL needs isolated test resources. Same-origin routing still requires
   request-forgery, cookie, proxy, and authorization controls.
 - **Alternatives**: A coupled layout offers fewer service boundaries but reduces
@@ -176,15 +169,13 @@ implementation.
 
 ## 6. Implementation and Verification
 
-Repository maintainers must review and approve this record before dependent
-implementation. The [roadmap](../roadmap/README.md) tracks backend setup,
+The [roadmap](../roadmap/README.md) tracks backend setup,
 PostgreSQL verification, frontend journeys, integrated checks, and operations.
-Record the selected approach and its review before marking the decision Accepted;
-record implementation evidence as the dependent work is delivered.
+Record implementation evidence as the dependent work is delivered.
 
 ## Related Documents
 
 - [Architecture Decision Records (ADRs) index](README.md) - Decision history.
-- [Secret management](0002-secret-management.md) - Pending secret-delivery decision.
+- [Secret management](0002-secret-management.md) - Secret-delivery decision.
 - [Dependency management](../standards/dependencies.md) - Dependency selection and maintenance.
 - [Roadmap](../roadmap/README.md) - Application outcomes and delivery progress.

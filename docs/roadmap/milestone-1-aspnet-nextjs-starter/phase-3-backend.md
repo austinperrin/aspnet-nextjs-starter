@@ -40,7 +40,7 @@ implementation begins.
 - [ ] Provide Viewer, Contributor, Manager, and System Administrator as optional
   examples. When no default exists, provision Viewer as the default; repeat setup
   without changing existing roles or permissions. The System Administrator role
-  alone must not grant superuser status.
+  alone must not grant superuser status. Example roles default to optional MFA.
 - [ ] Verify clean database creation, migration, account creation, and bootstrap.
 
 ### Configuration and verification
@@ -55,6 +55,8 @@ implementation begins.
   restart preserves required protection material, and missing access stops startup.
 - [ ] Document and verify developer onboarding, scoped bootstrap authentication,
   reauthentication, revocation, and access removal for the local manager path.
+- [ ] Verify the private runtime file is removed when the service stops and that
+  missing access does not fall back to a default or project-local credential.
 - [ ] If ASP.NET Core Data Protection is used, verify key-ring persistence,
   protection at rest, application isolation, and intended sharing across instances.
   Test restart and rotation without silently invalidating supported sessions.
