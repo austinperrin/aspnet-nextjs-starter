@@ -57,8 +57,10 @@ The repository foundation and initialization were merged in
 [PR #1](https://github.com/austinperrin/aspnet-nextjs-starter/pull/1). Phase 1
 reviewed the starter identity, repository controls, and adopter setup in
 [PR #2](https://github.com/austinperrin/aspnet-nextjs-starter/pull/2). Phase 2
-has recorded application and operational decisions. The repository contains no
-application baseline yet. Phase estimates and delivery targets are not committed.
+recorded application and operational decisions in
+[PR #3](https://github.com/austinperrin/aspnet-nextjs-starter/pull/3). The
+repository contains no application baseline yet. Phase estimates and delivery
+targets are not committed.
 
 Automated browser journeys are included during development so they can verify
 delivered behavior before adoption.

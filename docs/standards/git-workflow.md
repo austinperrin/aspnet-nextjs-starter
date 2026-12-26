@@ -35,6 +35,11 @@ For roadmap work, include the milestone and, when applicable, phase after the
 category prefix. For example, use `feat/m2-p1-user-profiles` for Milestone 2,
 Phase 1, or `feat/m2-reporting` for milestone-wide work.
 
+After the delivery PR for a phase or milestone merges, use a separate closeout
+branch and PR for its status, dates, and evidence. Base the next phase or
+milestone branch on the merged closeout so its changes contain only its own work.
+For example, use `chore/m2-p1-closeout` for a phase closeout.
+
 ---
 
 ## Commit Standards (Conventional Commits v1.0.0)

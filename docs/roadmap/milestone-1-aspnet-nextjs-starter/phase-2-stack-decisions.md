@@ -236,7 +236,7 @@ implementation phases above retain their delivery and verification tasks. The
 maintainer reviewed the decisions and approved their outcomes on 2026-12-25.
 The maintainer reviewed the updated requirements and trace. The
 [delivery pull request](https://github.com/austinperrin/aspnet-nextjs-starter/pull/3)
-remains in review; the phase stays in progress until it is merged.
+merged on 2026-12-25.
 
 ## Related Documents
 
