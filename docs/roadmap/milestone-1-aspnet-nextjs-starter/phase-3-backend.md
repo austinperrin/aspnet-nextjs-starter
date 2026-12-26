@@ -143,10 +143,17 @@ concurrent attempts, and creates a pending, unverified superuser and enabled
 default-role assignment together. Disposable PostgreSQL checks cover missing
 roles, screening failure, concurrent attempts, and rollback. A private-input
 setup command now runs migrations, role provisioning, and administrator creation
-using a private runtime file. File ownership and directory protection, agent
-delivery and cleanup, and verification and sign-in remain open. The API loads
+using a private runtime file. File ownership and directory protection checks,
+project-specific agent access, and verification and sign-in remain open. The API loads
 its database and certificate configuration from the same private file and keeps
 liveness available when non-health API requests fail readiness.
+
+An OpenBao Agent launcher authenticates with private AppRole files, renders a
+private runtime file, supervises the child command, and removes its temporary
+directory on normal or handled termination. An isolated TLS-enabled development
+server test verifies scoped denial, agent delivery, API startup, and cleanup
+using synthetic values. Project-specific manager access, onboarding, credential
+renewal, rotation, and recovery remain to be established and verified.
 
 The initial model uses ASP.NET Core Identity and Entity Framework Core 10.0.16,
 the PostgreSQL provider 10.0.3, Data Protection Entity Framework Core 10.0.16,

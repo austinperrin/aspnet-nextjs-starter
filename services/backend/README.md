@@ -55,6 +55,11 @@ They do not exercise authentication or deployment configuration.
 The security checks use synthetic passwords and a simulated screening service;
 they verify the Argon2id hasher, existing Identity hash verification, and safe
 screening failures. The native hashing dependency must support the host platform.
+The Python suite also tests the OpenBao launcher with a simulated agent. To run
+the optional isolated OpenBao integration check, point
+`BACKEND_OPENBAO_TEST_BINARY` to an installed `bao` executable before running
+the suite. It starts a temporary TLS-enabled development server on loopback and
+uses synthetic values; it does not access an existing manager.
 
 To verify the initial migration and database constraints, provision an empty,
 disposable PostgreSQL database whose name starts with `backend_test_` and has a
@@ -141,6 +146,11 @@ setup requires an interactive terminal, confirms the password without echoing it
 and requires access to the password screening service. It creates a pending,
 unverified account; verification and sign-in are not available yet. The file
 checks do not establish an OpenBao integration or clean up the file.
+
+The [OpenBao procedure](../../docs/runbooks/configure-openbao.md) describes
+scoped agent delivery and the launcher that removes its temporary files after
+the command exits. The launcher supervises its direct child; commands that start
+separate processes must manage those descendants.
 
 ## Organization
 
