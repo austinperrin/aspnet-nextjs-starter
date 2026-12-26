@@ -5,7 +5,7 @@
 * **Status**: Proposed
 * **Date**: 2026-11-07
 * **Authors**: @austinperrin
-* **Deciders**: Pending assignment by the project
+* **Deciders**: Repository maintainers
 
 ## 1. Context and Problem Statement
 
@@ -168,13 +168,12 @@ and link to them here.
 
 | Item to resolve | Project plan or evidence |
 | :--- | :--- |
-| Workload authentication and authorization | Pending |
-| Developer access, onboarding, and access removal | Pending |
-| Separation of development, CI, and production credentials | Pending |
-| Rotation, revocation, and handling existing credentials during migration | Pending |
-| Safe logging and failure behavior when secrets are missing or unavailable | Pending |
-| Verification that authorized workloads can access only their intended secrets | Pending |
-| Documentation and checks needed to maintain the selected approach | Pending |
+| Workload authentication, developer onboarding, and access removal | [Phase 3](../roadmap/milestone-1-aspnet-nextjs-starter/phase-3-backend.md#configuration-and-verification) implements and verifies the approved local boundary. |
+| Separation of development, CI, and production credentials | Phase 3 verifies isolated test values; [Phase 6](../roadmap/milestone-1-aspnet-nextjs-starter/phase-6-integration.md#operations-and-documentation) documents deployment boundaries. |
+| Rotation, revocation, and handling existing credentials during migration | Phase 3 tests rotation and documents the replacement path; Phase 6 documents operations. |
+| Safe logging and failure behavior when secrets are missing or unavailable | Phase 3 verifies safe failures and required configuration. |
+| Verification that authorized workloads can access only their intended secrets | Phase 3 tests scoped access and denial. |
+| Documentation and checks needed to maintain the selected approach | Phases 3 and 6 cover configuration, verification, and operational documentation. |
 
 Complete and review this decision using the
 [Architecture Decision Record (ADR) standards](../standards/architecture-decisions.md).
