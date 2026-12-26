@@ -108,6 +108,11 @@ disposable PostgreSQL check exercises the migration and those constraints.
 Account creation, identity readiness, and secret delivery remain to be
 implemented and verified.
 
+The role-provisioning service creates a default separately from the optional
+examples. PostgreSQL checks cover concurrent calls, repeated setup, preservation
+of existing defaults and role settings, and refusal to save unrelated pending
+changes. A setup command and runtime database integration are still needed.
+
 The initial model uses ASP.NET Core Identity and Entity Framework Core 10.0.16,
 the PostgreSQL provider 10.0.3, and the matching pinned migration tool. Resolved
 package metadata lists MIT and PostgreSQL licenses; the NuGet advisory check found

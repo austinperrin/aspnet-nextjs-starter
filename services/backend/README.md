@@ -49,7 +49,8 @@ then run:
 dotnet run --project tests/Backend.PersistenceChecks/Backend.PersistenceChecks.csproj --no-build --no-restore
 ```
 
-The checks apply the migration and insert synthetic records. They refuse a
+The checks apply the migration, insert synthetic records, and exercise default and
+example role provisioning, including concurrent and repeated calls. They refuse a
 database without the required prefix or with existing tables in its public
 schema. They do not create or delete the database; remove the disposable resource
 afterward. Never point the checks at an application database.
@@ -63,6 +64,8 @@ dotnet tool run dotnet-ef migrations script --project Backend.Api/Backend.Api.cs
 
 The design-time context uses placeholder connection details solely to build the
 model. The API does not yet load a database connection or apply migrations at startup.
+The role provisioner is not yet exposed through a setup command; its required
+default and optional examples are exercised through the persistence checks.
 
 ## Organization
 
