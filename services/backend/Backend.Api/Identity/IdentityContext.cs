@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -6,8 +7,11 @@ namespace Backend.Api.Identity;
 
 public sealed class IdentityContext(DbContextOptions<IdentityContext> options)
   : IdentityDbContext<Account, Role, Guid, IdentityUserClaim<Guid>, RoleAssignment,
-      IdentityUserLogin<Guid>, IdentityRoleClaim<Guid>, IdentityUserToken<Guid>>(options)
+      IdentityUserLogin<Guid>, IdentityRoleClaim<Guid>, IdentityUserToken<Guid>>(options),
+    IDataProtectionKeyContext
 {
+  public DbSet<DataProtectionKey> DataProtectionKeys { get; set; } = null!;
+
   protected override void OnModelCreating(ModelBuilder builder)
   {
     base.OnModelCreating(builder);

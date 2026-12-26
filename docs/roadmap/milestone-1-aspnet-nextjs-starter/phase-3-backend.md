@@ -119,8 +119,15 @@ cover missing defaults, duplicate identifiers, concurrent requests, and rollback
 after an assignment failure. Authorization, invitation delivery, password-based
 creation, and administrator bootstrap remain to be implemented.
 
+A reusable data protection configuration stores certificate-protected keys in
+PostgreSQL. Disposable database checks cover separate service providers,
+application isolation, and access to earlier keys with a previous certificate.
+Startup integration, certificate delivery, recovery, and multi-process behavior
+remain to be implemented and verified.
+
 The initial model uses ASP.NET Core Identity and Entity Framework Core 10.0.16,
-the PostgreSQL provider 10.0.3, and the matching pinned migration tool. Resolved
+the PostgreSQL provider 10.0.3, Data Protection Entity Framework Core 10.0.16,
+and the matching pinned migration tool. Resolved
 package metadata lists MIT and PostgreSQL licenses; the NuGet advisory check found
 no known vulnerable packages in the restored project tree at the time of review.
 Repeat dependency review and advisory checks when the package set changes.

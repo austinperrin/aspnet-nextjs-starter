@@ -1,7 +1,13 @@
+using Backend.Api.Configuration;
 using Backend.Api.Identity;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.DataProtection.KeyManagement;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
 
 var connectionString = Environment.GetEnvironmentVariable("BACKEND_TEST_CONNECTION");
 if (string.IsNullOrWhiteSpace(connectionString))
@@ -32,6 +38,75 @@ var options = new DbContextOptionsBuilder<IdentityContext>().UseNpgsql(connectio
 await using (var db = new IdentityContext(options))
 {
   await db.Database.MigrateAsync();
+}
+
+using var originalCertificate = CreateTestCertificate("original");
+using var replacementCertificate = CreateTestCertificate("replacement");
+using var publicOnlyCertificate = X509CertificateLoader.LoadCertificate(
+  originalCertificate.Export(X509ContentType.Cert));
+try
+{
+  new ServiceCollection().AddBackendDataProtection("test-project", publicOnlyCertificate);
+  throw new InvalidOperationException("A certificate without a private key was accepted.");
+}
+catch (ArgumentException)
+{
+  // Key-ring protection requires a usable private key.
+}
+
+string protectedValue;
+using (var provider = BuildProtectionProvider("test-project", originalCertificate))
+{
+  protectedValue = provider.GetRequiredService<IDataProtectionProvider>()
+    .CreateProtector("test-purpose").Protect("synthetic-data");
+}
+
+using (var provider = BuildProtectionProvider("test-project", replacementCertificate, originalCertificate))
+{
+  var protector = provider.GetRequiredService<IDataProtectionProvider>().CreateProtector("test-purpose");
+  if (protector.Unprotect(protectedValue) != "synthetic-data")
+  {
+    throw new InvalidOperationException("The replacement certificate could not use an earlier key.");
+  }
+  provider.GetRequiredService<IKeyManager>().CreateNewKey(
+    DateTimeOffset.UtcNow.AddMinutes(-1), DateTimeOffset.UtcNow.AddDays(30));
+}
+
+using (var provider = BuildProtectionProvider("different-project", replacementCertificate, originalCertificate))
+{
+  try
+  {
+    provider.GetRequiredService<IDataProtectionProvider>()
+      .CreateProtector("test-purpose").Unprotect(protectedValue);
+    throw new InvalidOperationException("Another application name could read protected data.");
+  }
+  catch (CryptographicException)
+  {
+    // The application name isolates protected payloads even when the key ring is shared.
+  }
+}
+
+using (var provider = BuildProtectionProvider("test-project", replacementCertificate))
+{
+  try
+  {
+    provider.GetRequiredService<IDataProtectionProvider>()
+      .CreateProtector("test-purpose").Unprotect(protectedValue);
+    throw new InvalidOperationException("The earlier key was available without its certificate.");
+  }
+  catch (CryptographicException)
+  {
+    // The earlier key remains inaccessible without its protection certificate.
+  }
+}
+
+await using (var db = new IdentityContext(options))
+{
+  var records = await db.DataProtectionKeys.Select(item => item.Xml).ToListAsync();
+  if (records.Count < 2 || records.Any(xml => xml is null || !xml.Contains("encryptedSecret")))
+  {
+    throw new InvalidOperationException("The persisted key ring must contain protected key records.");
+  }
 }
 
 await using (var db = new IdentityContext(options))
@@ -362,7 +437,7 @@ await using (var db = new IdentityContext(options))
   }
 }
 
-Console.WriteLine("PostgreSQL identity, account, and role provisioning checks passed.");
+Console.WriteLine("PostgreSQL identity, provisioning, and data protection checks passed.");
 
 async Task ExpectDatabaseError(string code, Action<IdentityContext> arrange)
 {
@@ -378,4 +453,22 @@ async Task ExpectDatabaseError(string code, Action<IdentityContext> arrange)
     return;
   }
   throw new InvalidOperationException($"Expected PostgreSQL constraint failure {code}.");
+}
+
+ServiceProvider BuildProtectionProvider(
+  string applicationName, X509Certificate2 certificate, params X509Certificate2[] previous)
+{
+  var services = new ServiceCollection();
+  services.AddLogging();
+  services.AddDbContext<IdentityContext>(builder => builder.UseNpgsql(connectionString));
+  services.AddBackendDataProtection(applicationName, certificate, previous);
+  return services.BuildServiceProvider();
+}
+
+static X509Certificate2 CreateTestCertificate(string name)
+{
+  using var key = RSA.Create(2048);
+  var request = new CertificateRequest($"CN={name}", key, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+  using var generated = request.CreateSelfSigned(DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddDays(1));
+  return X509CertificateLoader.LoadPkcs12(generated.Export(X509ContentType.Pkcs12), null);
 }

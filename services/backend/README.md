@@ -51,7 +51,9 @@ dotnet run --project tests/Backend.PersistenceChecks/Backend.PersistenceChecks.c
 
 The checks apply the migration, insert synthetic records, and exercise default and
 example role provisioning and claimable-account creation, including concurrent
-calls and rollback. They refuse a
+calls and rollback. They also check certificate-protected data protection keys,
+application isolation, and access to earlier keys after certificate replacement
+using separate service providers. They refuse a
 database without the required prefix or with existing tables in its public
 schema. They do not create or delete the database; remove the disposable resource
 afterward. Never point the checks at an application database.
@@ -70,6 +72,11 @@ default and optional examples are exercised through the persistence checks.
 The account provisioner creates pending passwordless, claimable accounts with an
 enabled default role. It does not expose an API, send invitations, or implement
 password-based account creation.
+
+The data protection setup can persist keys in PostgreSQL using a certificate with
+a private key, a stable application name, and previous certificates when needed
+to read earlier keys. It is not yet registered at startup; runtime configuration,
+certificate delivery, and operational recovery remain to be implemented.
 
 ## Organization
 
