@@ -15,15 +15,16 @@ measured durations. One week means five working days.
 
 Use `YYYY-MM-DD` dates in the `America/Chicago` time zone. For baseline milestones
 established during repository initialization, record the setup date as both actual
-dates. Use the first commit for each phase start and the closing pull request's
+dates. Use the first commit for each phase start and the delivery pull request's
 merge date for its end. When a phase has no pull request, use its completion
 commit. Set planned dates when the owner
 commits to a target. Use `TBD` for a future estimate or date that is still open;
 use `Not recorded` when a historical value was never recorded.
 
-Record a phase's actual end date and completed status after the PR delivering its
-outcomes merges, using that PR's merge date. The status update can be included in
-the next phase's work.
+Record a phase's or milestone's actual end date and completed status after the PR
+delivering its outcomes merges, using that PR's merge date. Make the closeout
+updates on a separate branch and PR based on the merged default branch before
+starting the next phase or milestone.
 
 ### Status and Variance Legend
 
@@ -52,7 +53,7 @@ readable without styling.
 | [Milestone 0: Repository foundation](milestone-0-repository-foundation.md) |  | Repository maintainers | 5–9 weeks | Not recorded | Not recorded | 2026-12-23 | 2026-12-23 | Not measured | <span style="color: green;">Completed</span> |
 | [Milestone 1: ASP.NET Core and Next.js starter](milestone-1-aspnet-nextjs-starter/README.md) |  | Repository maintainers | TBD | TBD | TBD | 2026-12-23 | TBD | TBD | <span style="color: #ca8a04;">In Progress</span> |
 |  | [Phase 1: Own the starter identity](milestone-1-aspnet-nextjs-starter/phase-1-starter-identity.md) | Repository maintainers | TBD | TBD | TBD | 2026-12-23 | 2026-12-23 | TBD | <span style="color: green;">Completed</span> |
-|  | [Phase 2: Record stack decisions](milestone-1-aspnet-nextjs-starter/phase-2-stack-decisions.md) | Repository maintainers | TBD | TBD | TBD | 2026-12-23 | TBD | TBD | <span style="color: #ca8a04;">In Progress</span> |
+|  | [Phase 2: Record stack decisions](milestone-1-aspnet-nextjs-starter/phase-2-stack-decisions.md) | Repository maintainers | TBD | TBD | TBD | 2026-12-23 | 2026-12-25 | TBD | <span style="color: green;">Completed</span> |
 |  | [Phase 3: Build the backend baseline](milestone-1-aspnet-nextjs-starter/phase-3-backend.md) | Repository maintainers | TBD | TBD | TBD | TBD | TBD | TBD | <span style="color: #6b7280;">Planned</span> |
 |  | [Phase 4: Add identity and authorization](milestone-1-aspnet-nextjs-starter/phase-4-identity-authorization.md) | Repository maintainers | TBD | TBD | TBD | TBD | TBD | TBD | <span style="color: #6b7280;">Planned</span> |
 |  | [Phase 5: Build the frontend baseline](milestone-1-aspnet-nextjs-starter/phase-5-frontend.md) | Repository maintainers | TBD | TBD | TBD | TBD | TBD | TBD | <span style="color: #6b7280;">Planned</span> |
