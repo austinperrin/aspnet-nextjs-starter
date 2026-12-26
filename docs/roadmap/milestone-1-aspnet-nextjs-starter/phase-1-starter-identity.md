@@ -103,7 +103,7 @@ verification for each application outcome. Those links describe future work;
 they do not establish implemented behavior or approved architecture decisions.
 Phase 2 must resolve the listed decisions and review the later checklists before
 dependent implementation starts. See the [roadmap schedule](../README.md#schedule)
-for status and dates. The phase remains in progress until its delivery PR merges.
+for status and dates. The phase delivery PR merged on 2026-12-23.
 
 ### Completion Evidence
 
@@ -113,8 +113,10 @@ for status and dates. The phase remains in progress until its delivery PR merges
 - [Phase 1 handoff commit](https://github.com/austinperrin/aspnet-nextjs-starter/commit/b69e108)
   records the requirements coverage, initializer tests, and roadmap completion
   checks. The local repository suite passed; optional integrations requiring
-  unavailable external tools were skipped. Hosted checks and the phase delivery
-  PR remain to be reviewed.
+  unavailable external tools were skipped.
+- [Phase 1 delivery PR #2](https://github.com/austinperrin/aspnet-nextjs-starter/pull/2)
+  merged after its required hosted checks passed. It includes a fixture correction
+  for completion evidence added during the handoff.
 
 ## Related Documents
 

@@ -2,10 +2,11 @@
 
 [Docs](../README.md) > [ADR](README.md) > ADR-0002
 
-* **Status**: Proposed
+* **Status**: Accepted
 * **Date**: 2026-11-07
-* **Authors**: @austinperrin
-* **Deciders**: Pending assignment by the project
+* **Authors**: Repository maintainers
+* **Deciders**: Repository maintainers
+* **Approval Date**: 2026-12-25
 
 ## 1. Context and Problem Statement
 
@@ -13,13 +14,10 @@ The project needs to decide how secrets are stored, supplied to its
 applications and automation, and maintained over time. Local development, CI,
 and deployed environments can have different requirements.
 
-This ADR provides options for that decision. No storage mechanism, provider,
-configuration file format, or application integration is selected by this record.
-Keep this record Proposed until the project records and approves its choice.
-
-A project that does not yet need secrets can leave this decision open. Revisit it
-before introducing a workload or integration that requires credentials. Repository
-setup alone does not require creating a secret store or configuration file.
+This record selects a working reference and its local delivery boundary. The
+application integration and deployment-specific identity still need to be built
+and verified. Repository setup alone does not require creating a secret store or
+configuration file.
 
 The repository's [ignore rules](../../.gitignore) exclude common local credential
 files. They do not determine how the project must store or deliver secrets.
@@ -56,52 +54,121 @@ For supporting guidance, see [OWASP Secrets Management](https://cheatsheetseries
 [GitHub Actions secrets](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets)
 illustrates platform storage and delivery for CI; it is an example, not a selected provider.
 
+### Application Baseline
+
+Use [OpenBao](https://openbao.org/) as a self-hostable local
+manager and reference integration. Its [agent template capability](https://openbao.org/docs/agent-and-proxy/agent/template/)
+can render authorized values to a restricted runtime file outside the repository.
+The alternatives include environment injection and application retrieval through
+a manager adapter. These delivery methods can use different secret sources.
+
+Agent authentication needs its own bootstrap and renewal design. For example,
+[AppRole auto-auth](https://openbao.org/docs/agent-and-proxy/autoauth/methods/approle/)
+reads a role ID and, when required, a secret ID from files; the agent removes the
+secret ID file after reading by default. Evaluate secure issuance, delivery,
+revocation, and reauthentication before using this method. OpenBao documents that
+an agent used only for [template rendering](https://openbao.org/docs/agent-and-proxy/agent/template/)
+can omit a token sink, avoiding an additional token file when one is not needed.
+Neither behavior resolves how a developer obtains an authorized bootstrap identity.
+
+Apply the following contract to the local reference and an adopter's reviewed
+replacement. Confirm a working integration before calling local setup complete:
+
+- Give each developer or workload scoped access without a shared, long-lived
+  bootstrap credential in the repository. Document authorization, revocation,
+  audit, and manager recovery responsibilities.
+- Supply the PostgreSQL credential and factor-protection material through the
+  approved boundary. Keep live values out of Git, images, command arguments,
+  project-local credential files, logs, and diagnostic output.
+- If an agent renders a runtime file, restrict access, keep it outside the
+  repository, prefer memory-backed storage where available, and define its
+  cleanup on service stop, refresh, and failure behavior. The application still handles values
+  in memory and needs safe logging and diagnostics.
+- Use disposable, isolated values in baseline CI without requiring manager or
+  organization access from fork pull requests. Test values must not become a
+  production fallback.
+- Stop startup with a safe diagnostic when required identity, authorization,
+  delivery, or secret validation fails. Define outage behavior for an already
+  running instance and test credential rotation. If database credentials expire,
+  establish renewal or connection replacement before relying on them.
+
+ASP.NET Core may use Data Protection to protect authentication cookies and other
+payloads. Review persistence and sharing of its key ring separately from the
+factor-encryption key and database credential. Microsoft documents that an
+explicit persistence location can disable automatic at-rest key encryption; see
+the [Data Protection key-storage guidance](https://learn.microsoft.com/en-us/aspnet/core/security/data-protection/implementation/key-storage-providers?view=aspnetcore-10.0).
+Select and test persistence, protection at rest, access scope, backup, rotation,
+and multi-instance behavior before relying on the key ring. A stable scalar
+signing secret is not a substitute for establishing those requirements.
+
+Review a replacement against the same scoped-access, audit, rotation, protected
+transport and storage, local usability, and deployment requirements. A generic
+interface or CI test values alone do not establish a working manager integration.
+
 ## 4. Decision Outcome
 
-**Pending.** Complete the following for the project. Mark an environment
-Not applicable if the project does not use it.
+**Selected approach.** Use OpenBao as the
+working local reference and an OpenBao Agent-rendered private runtime file
+outside the repository. Keep manager-specific delivery at the application
+configuration boundary. An adopter can retain it or choose a reviewed replacement
+that meets the same access, audit, rotation, and operational requirements.
 
-| Environment | Secret source and storage | Delivery mechanism | Reason for selection |
+Use a PostgreSQL-backed ASP.NET Core Data Protection key ring, protected at rest
+with a certificate delivered through the approved
+secret boundary. The
+[Data Protection configuration guidance](https://learn.microsoft.com/en-us/aspnet/core/security/data-protection/configuration/overview?view=aspnetcore-10.0)
+describes database persistence and certificate rotation. During implementation,
+verify startup order, the initial database and key-ring setup, key and certificate
+access, multi-instance sharing, backup, and rotation. Preserve access to earlier
+protection keys during any approved transition; do not claim session continuity
+without testing it. Factor-encryption keys remain separate.
+
+The environment boundaries are:
+
+| Environment | Source and delivery | Remaining decision and verification |
 | :--- | :--- | :--- | :--- |
-| Local development | Pending | Pending | Pending |
-| CI | Pending | Pending | Pending |
-| Production, if applicable | Pending | Pending | Pending |
-| Other environments, if applicable | Pending | Pending | Pending |
+| Local development | Developer-scoped OpenBao access and an agent-rendered private runtime file. | Establish project-specific policies, credentials, protected file handling, and a working startup and rotation path. |
+| CI | Disposable job-specific values, separate from real environments. | Verify isolation, safe failure, and fork pull requests without manager or organization secrets. |
+| Deployment, if applicable | Environment-scoped workload access to OpenBao or a reviewed replacement. | Select the hosting identity, delivery mechanism, availability policy, and operational controls for the deployment. |
 
-- **Decision owner**: Pending.
-- **Selected tools or providers**: Pending.
-- **Alternatives declined and reasons**: Pending.
-- **Approval date**: Pending.
+Repository maintainers own the reference integration and any reviewed replacement.
+Implement and verify the boundary before relying on it; the decision alone does
+not provision project secrets or demonstrate a working integration.
 
 ## 5. Consequences and Trade-offs
 
-Complete these after selecting an approach:
-
-- **Benefits for this project**: Pending.
-- **Accepted limitations and risks**: Pending.
-- **Operational ownership and ongoing cost**: Pending.
-- **Conditions that would trigger reconsideration**: Pending.
+- **Expected benefits**: A manager reference gives developers a shared access and
+  rotation boundary; agent rendering keeps manager-specific retrieval outside the
+  application. A protected database key ring can be shared by application instances.
+- **Accepted costs and risks**: The manager, agent authentication, certificate,
+  database, and their backups need coordinated operation. A runtime file still
+  requires filesystem protection, and manager or database failure affects startup.
+- **Alternatives**: Local files alone simplify offline setup but do not provide
+  shared authorization or rotation. Direct application retrieval couples the
+  application to a manager; environment injection remains an option for deployments.
+- **Reconsideration triggers**: An unsuitable manager integration, changed
+  deployment requirements, or an adopter's reviewed replacement.
 
 ## 6. Implementation and Verification
 
 Repository setup must not create `.env` files, install a secret loader, or require
-a provider solely because this Proposed record exists. Introduce configuration
-examples and integrations only when the project has selected an approach and has
-a concrete need for them.
+a provider solely because this record exists. Introduce configuration examples
+and integrations when implementing the application baseline.
 
 Record the work needed to implement and verify the decision. This is a decision
 checklist; put operational commands in the project's canonical runbooks
 and link to them here.
 
-| Item to resolve | Project plan or evidence |
+| Area | Verification and maintenance |
 | :--- | :--- |
-| Workload authentication and authorization | Pending |
-| Developer access, onboarding, and access removal | Pending |
-| Separation of development, CI, and production credentials | Pending |
-| Rotation, revocation, and handling existing credentials during migration | Pending |
-| Safe logging and failure behavior when secrets are missing or unavailable | Pending |
-| Verification that authorized workloads can access only their intended secrets | Pending |
-| Documentation and checks needed to maintain the selected approach | Pending |
+| Workload authentication, developer onboarding, and access removal | Document and verify scoped authentication, onboarding, revocation, and access removal. |
+| Separation of development, CI, and production credentials | Verify isolated test values and document deployment boundaries. |
+| Rotation, revocation, and handling existing credentials during migration | Test rotation and document the replacement and recovery procedures. |
+| Safe logging and failure behavior when secrets are missing or unavailable | Verify safe failures and validation of required configuration. |
+| Verification that authorized workloads can access only their intended secrets | Test scoped access and denial. |
+| Documentation and checks needed to maintain the selected approach | Maintain configuration, verification, and operational guidance. |
+
+Track delivery status and evidence in the [roadmap](../roadmap/README.md).
 
 Complete and review this decision using the
 [Architecture Decision Record (ADR) standards](../standards/architecture-decisions.md).

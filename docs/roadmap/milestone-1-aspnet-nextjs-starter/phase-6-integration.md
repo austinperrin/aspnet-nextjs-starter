@@ -18,7 +18,7 @@ decisions define the runtime and operational boundaries to verify.
 - [ ] Add frontend CI for locked install, lint, type checking, tests, and production build.
 - [ ] Add browser journey CI with disposable services, test accounts, and captured mail.
 - [ ] Verify concurrency or shared-service cases in CI where local defaults do not cover them.
-- [ ] Run PostgreSQL-backed account and authorization tests and shared-cache
+- [ ] Run PostgreSQL-backed account and authorization tests and shared-limit
   concurrency tests; record which cases are not covered by the local command.
 - [ ] Provide a documented local verification path for repository, backend, frontend, and journeys.
 - [ ] Configure update coverage for the dependency ecosystems and reviewed tool artifacts.
@@ -34,6 +34,9 @@ decisions define the runtime and operational boundaries to verify.
 - [ ] Document approved secret delivery, mail capture, and production integration boundaries.
 - [ ] Document initial administrator and default-role provisioning, MFA key
   delivery and rotation, trusted proxy configuration, and independent recovery.
+- [ ] Document the controlled recovery procedure and security-event schema,
+  including restricted case handling, operator responsibilities, redaction,
+  access, retention, export, and verification after recovery.
 - [ ] Document independent backend and frontend development and isolated test resources.
 - [ ] Add local agent instructions only where component-specific rules are needed.
 - [ ] Review initial migrations and seed operations for a clean adopter baseline.

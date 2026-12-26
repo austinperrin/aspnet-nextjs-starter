@@ -126,14 +126,14 @@ follow the [roadmap](../roadmap/README.md) for their status.
 
 ### Review Architecture Decisions
 
-10. Review [ADR-0002](../adr/0002-secret-management.md) and
-   [ADR-0004](../adr/0004-release-versioning.md). Their outcomes remain Proposed;
-   choose an implementation only when the project has the needed requirements and
-   a responsible decision maker. Update the ADR and its index when a decision is
-   approved. Do not add sample secret files merely to complete setup.
+10. Review [ADR-0002](../adr/0002-secret-management.md) and its selected secret
+   boundary. [ADR-0004](../adr/0004-release-versioning.md) remains Proposed;
+   choose a release policy when the project has the needed requirements and a
+   responsible decision maker. Update the decision log when a choice is approved.
+   Do not add sample secret files merely to complete setup.
 11. Review retained decision records for applicability and assign responsibility
-   for future decisions to the project's maintainers. Preserve the original
-   authorship and approval history; record any changed decisions using the
+   for future decisions to the project's maintainers. Preserve required license
+   notices and attribution; record changed decisions using the
    [ADR standards](../standards/architecture-decisions.md).
 
 ### Prepare the Project Roadmap

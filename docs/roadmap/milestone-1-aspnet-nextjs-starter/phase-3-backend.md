@@ -16,22 +16,41 @@ implementation begins.
 ### Project and persistence
 
 - [ ] Create the approved ASP.NET Core API structure and dependency resolution files.
+- [ ] Define and document backend domain ownership: identity owns accounts,
+  authentication, and access grants; operational endpoints are separate from
+  product domains. Give each model, migration, and business rule one owner, and
+  use explicit boundaries for cross-domain operations.
 - [ ] Add a liveness endpoint that does not require a healthy identity service.
+- [ ] Return a safe service-unavailable response for non-health API requests when
+  PostgreSQL or the required default role is unavailable. Keep liveness available;
+  test missing-role and database-failure paths as well as recovery after setup.
 - [ ] Create the account model and first migration using the approved identity decision.
 - [ ] Use a UUID account identifier, an email login identifier with database-enforced
   case-insensitive uniqueness, an optional unique username, and no required
   product-specific profile fields.
+- [ ] Permit a null email for future provider-only accounts while requiring a
+  verified local email for recovery and sign-in, apart from an approved
+  development-only sign-in override. Do not enable local credential attachment
+  for an account solely because it has an email address.
 - [ ] Require email verification by default. If a development bootstrap override
   is approved, restrict it to development mode and do not mark email as verified.
 - [ ] Add PostgreSQL configuration, migration commands, and a disposable test database path.
+- [ ] Provision project-scoped database access and isolated test resources for the
+  approved development setup; do not reuse another application's credentials or data.
 - [ ] Add a first-administrator bootstrap command that does not embed a credential.
+- [ ] Prompt privately for the first administrator's credentials, validate them,
+  and refuse creation if a superuser already exists or no default role is ready.
+  Serialize concurrent bootstrap attempts and test that at most one succeeds.
 - [ ] Add required baseline role provisioning and separate optional example-role provisioning.
-- [ ] Require exactly one default role and provide four optional permission-free
-  example roles; do not assign product permissions through those examples.
+- [ ] Require exactly one default role and provide four permission-free example
+  roles; do not assign product permissions through those examples.
+- [ ] Enforce at most one default role and one assignment per account and role
+  at the database boundary. Provision a default before account creation and
+  create each local account and its enabled default assignment atomically.
 - [ ] Provide Viewer, Contributor, Manager, and System Administrator as optional
   examples. When no default exists, provision Viewer as the default; repeat setup
   without changing existing roles or permissions. The System Administrator role
-  alone must not grant superuser status.
+  alone must not grant superuser status. Example roles default to optional MFA.
 - [ ] Verify clean database creation, migration, account creation, and bootstrap.
 
 ### Configuration and verification
@@ -40,10 +59,22 @@ implementation begins.
 - [ ] Verify missing configuration or inaccessible required secrets fail with clear errors.
 - [ ] Verify isolated test values cannot be mistaken for production configuration.
 - [ ] Verify a local secret-delivery path supplies the database credential and
-  application signing material without tracked credentials; record the approved
+  application protection material without tracked credentials; record the approved
   manager, access scope, and delivery boundary.
 - [ ] Verify an authorized local identity can read only its intended secret,
-  restart preserves required signing material, and missing access stops startup.
+  restart preserves required protection material, and missing access stops startup.
+- [ ] Document and verify developer onboarding, scoped bootstrap authentication,
+  reauthentication, revocation, and access removal for the local manager path.
+- [ ] Verify the private runtime file is removed when the service stops and that
+  missing access does not fall back to a default or project-local credential.
+- [ ] If ASP.NET Core Data Protection is used, verify key-ring persistence,
+  protection at rest, application isolation, and intended sharing across instances.
+  Test restart and rotation without silently invalidating supported sessions.
+- [ ] Document and test key-ring and certificate provisioning, backup, recovery,
+  and retention of earlier protection keys during an approved rotation.
+- [ ] Verify scoped manager access and denial, safe failure on missing values or
+  manager outage, and fork-safe CI with isolated test values. If credentials can
+  expire, test the approved renewal or connection-replacement behavior.
 - [ ] Document and test rotation and an adopter's reviewed replacement path for
   the selected secret manager; use isolated values for CI.
 - [ ] Add backend build, formatting or lint, and test commands using approved tools.

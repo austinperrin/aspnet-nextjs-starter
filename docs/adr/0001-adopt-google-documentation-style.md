@@ -5,7 +5,7 @@
 * **Status**: Accepted
 * **Date**: 2026-11-07
 * **Authors**: Repository maintainers
-* **Deciders**: @austinperrin
+* **Deciders**: Repository maintainers
 * **Approval Date**: 2026-11-07
 
 ## 1. Context and Problem Statement

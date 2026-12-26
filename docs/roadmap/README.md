@@ -51,8 +51,8 @@ readable without styling.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | [Milestone 0: Repository foundation](milestone-0-repository-foundation.md) |  | Repository maintainers | 5–9 weeks | Not recorded | Not recorded | 2026-12-23 | 2026-12-23 | Not measured | <span style="color: green;">Completed</span> |
 | [Milestone 1: ASP.NET Core and Next.js starter](milestone-1-aspnet-nextjs-starter/README.md) |  | Repository maintainers | TBD | TBD | TBD | 2026-12-23 | TBD | TBD | <span style="color: #ca8a04;">In Progress</span> |
-|  | [Phase 1: Own the starter identity](milestone-1-aspnet-nextjs-starter/phase-1-starter-identity.md) | Repository maintainers | TBD | TBD | TBD | 2026-12-23 | TBD | TBD | <span style="color: #ca8a04;">In Progress</span> |
-|  | [Phase 2: Record stack decisions](milestone-1-aspnet-nextjs-starter/phase-2-stack-decisions.md) | Repository maintainers | TBD | TBD | TBD | TBD | TBD | TBD | <span style="color: #6b7280;">Planned</span> |
+|  | [Phase 1: Own the starter identity](milestone-1-aspnet-nextjs-starter/phase-1-starter-identity.md) | Repository maintainers | TBD | TBD | TBD | 2026-12-23 | 2026-12-23 | TBD | <span style="color: green;">Completed</span> |
+|  | [Phase 2: Record stack decisions](milestone-1-aspnet-nextjs-starter/phase-2-stack-decisions.md) | Repository maintainers | TBD | TBD | TBD | 2026-12-23 | TBD | TBD | <span style="color: #ca8a04;">In Progress</span> |
 |  | [Phase 3: Build the backend baseline](milestone-1-aspnet-nextjs-starter/phase-3-backend.md) | Repository maintainers | TBD | TBD | TBD | TBD | TBD | TBD | <span style="color: #6b7280;">Planned</span> |
 |  | [Phase 4: Add identity and authorization](milestone-1-aspnet-nextjs-starter/phase-4-identity-authorization.md) | Repository maintainers | TBD | TBD | TBD | TBD | TBD | TBD | <span style="color: #6b7280;">Planned</span> |
 |  | [Phase 5: Build the frontend baseline](milestone-1-aspnet-nextjs-starter/phase-5-frontend.md) | Repository maintainers | TBD | TBD | TBD | TBD | TBD | TBD | <span style="color: #6b7280;">Planned</span> |
