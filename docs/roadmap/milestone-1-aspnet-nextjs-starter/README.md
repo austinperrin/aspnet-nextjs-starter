@@ -71,6 +71,13 @@ decisions or smaller steps, add those steps to the phase and review the scope
 before implementation. Update the roadmap schedule and phase evidence together as
 work progresses.
 
+When a maintainer supplies a behavioral reference, review its implementation,
+tests, and operational guidance at the specified revision alongside the phase
+work. Compare successful and denied workflows, administration, notifications,
+and recovery; record and review any intended behavior differences. Verify the
+delivered application with its own tests and journeys rather than treating the
+reference as proof of implementation.
+
 After adopter initialization, retained project files must describe the adopter's
 own project and development history. Phase 7 specifies the inventory, reset,
 search, and rehearsal needed to verify that outcome while preserving required

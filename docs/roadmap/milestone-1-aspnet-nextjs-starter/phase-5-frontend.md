@@ -45,6 +45,8 @@ authentication-implementation decisions govern the dependent frontend flows.
 - [ ] Explain disabled methods and recovery, encourage saving recovery codes or
   adding another factor, and notify the account owner of factor additions and removals.
 - [ ] Add account listing, invitations, username changes, suspension, and restoration.
+- [ ] Navigate all pages of account, role, and permission lists while preserving
+  access filtering and showing empty, loading, and error states.
 - [ ] List and create roles, assign roles to accounts, show role permissions, and
   edit role names and MFA requirements with stale-data checks.
 - [ ] Delete eligible roles with confirmation and protected-role and stale-data
@@ -73,6 +75,8 @@ authentication-implementation decisions govern the dependent frontend flows.
 - [ ] Exercise passkey sign-in and confirmation for personal and administrator
   changes; verify rejected or cancelled confirmation leaves the action unchanged.
 - [ ] Automate administrator account, role, and grant changes and ordinary-user access denials.
+- [ ] Exercise delegated invitations and username changes, denied protected
+  targets, and navigation across multiple pages of management results.
 - [ ] Verify role creation, edits, deletion, assignment, role and direct permissions,
   superuser changes, stale-data conflicts, and access changes in an existing session.
 - [ ] Verify grant authorization expires and can be renewed without authorizing

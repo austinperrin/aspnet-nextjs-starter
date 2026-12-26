@@ -91,7 +91,7 @@ separate from adopter-defined product roles.
 | :--- | :--- | :--- |
 | Public visitor | Request registration or recovery | Cannot choose protected state, roles, or permissions or enumerate accounts. |
 | Account owner | Manage permitted personal fields and self-service lifecycle actions | Cannot modify grants, protected verification state, or an administrator suspension. |
-| Delegated account manager | List, suspend, and restore ordinary accounts when authorized | Cannot manage privileged users or other managers, alter grants, set passwords directly, or change verified addresses without owner proof. |
+| Delegated account manager | List ordinary accounts, invite claimable accounts, update usernames, and suspend or restore ordinary accounts when authorized | Cannot manage privileged users or other managers, alter grants, set passwords directly, or change verified addresses without owner proof. |
 | Active superuser | Manage accounts, roles, and grants through protected actions | Cannot remove or disable the last eligible administrator; grant changes require session-scoped authorization. |
 
 The API remains authoritative for all actors. Review actor attribution, stale

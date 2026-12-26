@@ -16,7 +16,14 @@ implementation begins.
 ### Project and persistence
 
 - [ ] Create the approved ASP.NET Core API structure and dependency resolution files.
+- [ ] Define and document backend domain ownership: identity owns accounts,
+  authentication, and access grants; operational endpoints are separate from
+  product domains. Give each model, migration, and business rule one owner, and
+  use explicit boundaries for cross-domain operations.
 - [ ] Add a liveness endpoint that does not require a healthy identity service.
+- [ ] Return a safe service-unavailable response for non-health API requests when
+  PostgreSQL or the required default role is unavailable. Keep liveness available;
+  test missing-role and database-failure paths as well as recovery after setup.
 - [ ] Create the account model and first migration using the approved identity decision.
 - [ ] Use a UUID account identifier, an email login identifier with database-enforced
   case-insensitive uniqueness, an optional unique username, and no required
@@ -31,6 +38,9 @@ implementation begins.
 - [ ] Provision project-scoped database access and isolated test resources for the
   approved development setup; do not reuse another application's credentials or data.
 - [ ] Add a first-administrator bootstrap command that does not embed a credential.
+- [ ] Prompt privately for the first administrator's credentials, validate them,
+  and refuse creation if a superuser already exists or no default role is ready.
+  Serialize concurrent bootstrap attempts and test that at most one succeeds.
 - [ ] Add required baseline role provisioning and separate optional example-role provisioning.
 - [ ] Require exactly one default role and provide four permission-free example
   roles; do not assign product permissions through those examples.

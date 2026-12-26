@@ -67,6 +67,8 @@ cover every public completion path.
   the selected store handles expected load. Test unavailable and lost-state
   behavior without silently reverting to per-process limits. Define and test how
   known state loss is detected and when affected account actions can resume.
+  Consider restored or rolled-back database state and document detection limits;
+  do not claim that loss is detectable from the affected store alone.
 - [ ] Enforce persistent authenticator failure limits and test concurrent attempts.
 - [ ] Limit consecutive failures for each account authenticator to at most 100
   across time windows; disable the affected authenticator until independently
@@ -92,7 +94,8 @@ cover every public completion path.
 - [ ] Implement password recovery and a distinct claim flow for explicitly claimable accounts.
 - [ ] For claimable passwordless accounts, use a time-limited claim that verifies
   the address, sets the first password, clears the claim state, and leaves the user
-  signed out. Deny ordinary recovery and credential attachment for other passwordless accounts.
+  signed out. Expire the claim after one hour. Deny ordinary recovery and
+  credential attachment for other passwordless accounts.
 - [ ] Send an expiring setup link for administrator-created claimable accounts.
   Require a verified address and usable password for ordinary recovery; use a
   generic response and send no reset message for an unknown address.
@@ -100,6 +103,9 @@ cover every public completion path.
   pending account with a password. Require administrator assistance when that
   account is elevated or has enrolled a factor.
 - [ ] Implement profile edits, email changes, password changes, and recent-reauthentication checks.
+- [ ] Verify a new email address before changing the account address; expire the
+  change link after 30 minutes, require confirmation for the request and completion,
+  revoke affected sessions, and notify the previous address after success.
 - [ ] Require fresh, single-use confirmation for each personal email, password,
   factor, recovery-code, and voluntary deactivation action. Enforce single use
   across concurrent requests and re-evaluate eligibility at the protected action.
@@ -108,6 +114,9 @@ cover every public completion path.
   by confirmation. Recheck current account state and permissions for each change;
   the window must not extend the underlying session lifetime.
 - [ ] Implement voluntary deactivation and verified reactivation, separate from administrator suspension.
+- [ ] Use a generic reactivation request response and a one-hour link for eligible
+  self-deactivated accounts with verified addresses. Reject expired or stale links,
+  and do not reactivate suspended accounts through this flow.
 - [ ] Require an administrator to restore a suspended account; password recovery
   and self-service reactivation must not clear suspension. Restore an unverified
   local account to pending and an eligible verified account to active.
@@ -146,6 +155,13 @@ cover every public completion path.
 - [ ] Generate saved recovery codes with at least 128 bits of randomness; issue a
   replacement and notify the account owner when a saved code is used.
 - [ ] Provide an independently verified account recovery or factor-rebinding procedure.
+- [ ] Provide a controlled operator recovery path with a restricted case record,
+  independent identity verification, and private delivery. Invalidate previous
+  recovery codes and sessions, clear the recovery-code failure lock, and issue
+  separate single-use codes for sign-in
+  and fresh confirmation so the account can enroll a replacement factor. Require
+  operators to stop without independent proof; test command authorization and
+  verify old codes and sessions fail after recovery. Do not record or log codes.
 - [ ] Prevent password reset or email ownership alone from removing or satisfying
   MFA. Require independently verified recovery when all usable factors are lost.
 - [ ] Prevent removal of the last required factor, revoke affected sessions after
@@ -154,6 +170,9 @@ cover every public completion path.
   route can disable required MFA or bypass the approved recovery process.
 - [ ] Require appropriate recent authentication for sensitive factor and account changes.
 - [ ] Record approved security events without passwords, tokens, recovery codes, or unrelated data.
+- [ ] Use an allowlisted event type, timestamp, and applicable account, actor,
+  and role identifiers. Record actor-attributed grant changes with their mutation;
+  test redaction and document event access, retention, and export responsibilities.
 
 ### Authorization and administration
 
@@ -165,9 +184,13 @@ cover every public completion path.
 - [ ] Apply authorization to list, detail, creation, update, and deletion operations as applicable.
 - [ ] Add protected user, role, permission, and grant management endpoints.
 - [ ] Enforce delegated-manager limits, actor attribution, grant boundaries, and self-lockout safeguards.
-- [ ] Allow delegated account managers to list, suspend, and restore ordinary
-  accounts only. Deny management of privileged users or other managers, direct
-  password changes, unverified address changes, and grant or role changes.
+- [ ] Allow delegated account managers to list ordinary accounts, invite a
+  claimable account, update its username, and suspend or restore it. Deny
+  management of privileged users or other managers, direct password changes,
+  unverified address changes, and grant or role changes.
+- [ ] Provide bounded, paginated account, role, and permission lists. Apply target
+  filtering before pagination and verify authorized users can reach every page
+  without exposing accounts outside their management boundary.
 - [ ] Apply the same target policy to list, detail, and mutation paths. Recheck a
   target before mutation, including when its privileges changed concurrently.
 - [ ] Reserve role membership, direct permissions, and superuser changes for an
@@ -183,6 +206,8 @@ cover every public completion path.
 - [ ] Test cross-browser email-first setup, generic responses, expired and reused
   links, concurrent completion, existing accounts, scanner link visits, expired
   request cleanup, claimable accounts, and the legacy-account recovery boundary.
+- [ ] Test email-change, claim, and reactivation expiry, stale and reused links,
+  email-change notification and session revocation, and suspended-account denial.
 - [ ] Test grant-window expiry, renewal, session separation, and single-use
   personal confirmations under concurrent requests.
 - [ ] Test account enumeration defenses, request-forgery checks, rate limits, and revocation.
@@ -202,6 +227,8 @@ cover every public completion path.
   restarts and reset only after eligible success, and recovery-code use issues
   a replacement and notification.
 - [ ] Test permitted and denied administrator operations, filtering, grants, and lockout safeguards.
+- [ ] Test delegated invitations and username changes, protected targets, and
+  pagination across multiple pages for accounts, roles, and permissions.
 - [ ] Test stale or changed grants, role requirements, suspension, and factor
   changes against existing sessions; verify unauthorized actors cannot change grants.
 - [ ] Run persistence and concurrency cases against isolated PostgreSQL resources.
