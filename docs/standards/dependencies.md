@@ -124,7 +124,7 @@ the [repository settings checklist](../architecture/repository-settings.md).
 See the [official options reference](https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference)
 when extending its supported ecosystems.
 
-Do not assume the backend local .NET tool manifest or both project lockfiles are
+Do not assume the backend local .NET tool manifest or all project lockfiles are
 updated together; verify the resulting update and review the pinned migration
 tool manually until coverage is confirmed. This configuration also does not
 update the custom tool archive manifest, wrapper version requirements, or Vale

@@ -125,6 +125,20 @@ application isolation, and access to earlier keys with a previous certificate.
 Startup integration, certificate delivery, recovery, and multi-process behavior
 remain to be implemented and verified.
 
+Password screening and Argon2id hashing components prepare the bootstrap path.
+Synthetic checks cover screened and rejected choices, service failure, existing
+Identity hashes, and the selected hashing parameters. Bootstrap, runtime wiring,
+screening timeout and logging configuration, and end-to-end checks remain open.
+
+The hashing implementation uses NetDevPack's ASP.NET Identity adapter 8.0.0,
+`Sodium.Core` 1.4.1, and `libsodium` 1.0.22. Their package metadata lists MIT and
+ISC licenses. The adapter targets .NET 10 and supports existing Identity hashes;
+its wrapper has limited adoption, and `Sodium.Core` is in maintenance mode. The
+native assets need verification on each supported platform, and hashing needs
+bounded concurrency before public authentication is exposed. The selected
+Argon2id settings use 32 MiB and four passes; benchmark them under the expected
+authentication load before deployment.
+
 The initial model uses ASP.NET Core Identity and Entity Framework Core 10.0.16,
 the PostgreSQL provider 10.0.3, Data Protection Entity Framework Core 10.0.16,
 and the matching pinned migration tool. Resolved

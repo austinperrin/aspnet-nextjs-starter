@@ -37,6 +37,16 @@
           "Newtonsoft.Json": "13.0.4"
         }
       },
+      "NetDevPack.Security.PasswordHasher.Argon2": {
+        "type": "Direct",
+        "requested": "[8.0.0, )",
+        "resolved": "8.0.0",
+        "contentHash": "uIn8HsHxNXXpTwwUa+bSWYR0diCAWp6P7A53gd1nS3g+XvjyGV5W5NFmIzQNUg3Ulgbnia634drq021XfEePfg==",
+        "dependencies": {
+          "NetDevPack.Security.PasswordHasher.Core": "8.0.0",
+          "Sodium.Core": "1.4.1"
+        }
+      },
       "Npgsql.EntityFrameworkCore.PostgreSQL": {
         "type": "Direct",
         "requested": "[10.0.3, )",
@@ -52,6 +62,11 @@
         "type": "Transitive",
         "resolved": "2.14.1",
         "contentHash": "lQKvtaTDOXnoVJ20ibTuSIOf2i0uO0MPbDhd1jm238I+U/2ZnRENj0cktKZhtchBMtCUSRQ5v4xBCUbKNmyVMw=="
+      },
+      "libsodium": {
+        "type": "Transitive",
+        "resolved": "1.0.22",
+        "contentHash": "KPD9SloJFclrsjnhABu7dzWrcyYkwPbvx5l1gRSPAX/0n+OBtSiVCKtGFv4n+ecWUHU0tCG9LSSwoZZx673zBQ=="
       },
       "Microsoft.Build.Framework": {
         "type": "Transitive",
@@ -163,6 +178,11 @@
           "System.CodeDom": "6.0.0"
         }
       },
+      "NetDevPack.Security.PasswordHasher.Core": {
+        "type": "Transitive",
+        "resolved": "8.0.0",
+        "contentHash": "hrQ7hs6c96qIXpY0cKSwKNJiDnk4hCoPC8AJHNjRwpulUjOpOCpSSx39mcUxaPveJvhy5RR4+ZnAxOI3+xP8ow=="
+      },
       "Newtonsoft.Json": {
         "type": "Transitive",
         "resolved": "13.0.4",
@@ -172,6 +192,14 @@
         "type": "Transitive",
         "resolved": "10.0.3",
         "contentHash": "7nb5YzXuvWWJxB0J8DiyL3we+X4FOctZrt0fIBnucOIaIevFEEwGQVZKtiu9olXdlNAK1eNgqSral6r/jlhI4w=="
+      },
+      "Sodium.Core": {
+        "type": "Transitive",
+        "resolved": "1.4.1",
+        "contentHash": "K1Xhi20h9H15UPOa6NDNgW81NYN6AAvVT+v0Jz3n1qLS/nqiWzamWCyHyFxgoriCEMA90L1KQbYrIqBH+zKbrg==",
+        "dependencies": {
+          "libsodium": "[1.0.22, 1.0.23)"
+        }
       },
       "System.CodeDom": {
         "type": "Transitive",

@@ -17,6 +17,7 @@ updates:
     directories:
       - /services/backend/Backend.Api
       - /services/backend/tests/Backend.PersistenceChecks
+      - /services/backend/tests/Backend.SecurityChecks
     schedule:
       interval: weekly
       day: monday

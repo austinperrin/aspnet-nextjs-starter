@@ -17,6 +17,8 @@ dotnet restore Backend.Api/Backend.Api.csproj --locked-mode
 dotnet build Backend.Api/Backend.Api.csproj --no-restore
 dotnet restore tests/Backend.PersistenceChecks/Backend.PersistenceChecks.csproj --locked-mode
 dotnet build tests/Backend.PersistenceChecks/Backend.PersistenceChecks.csproj --no-restore
+dotnet restore tests/Backend.SecurityChecks/Backend.SecurityChecks.csproj --locked-mode
+dotnet build tests/Backend.SecurityChecks/Backend.SecurityChecks.csproj --no-restore
 dotnet run --project Backend.Api/Backend.Api.csproj --no-build --no-restore
 ```
 
@@ -32,12 +34,18 @@ directory. The tests require Python 3.9 or newer:
 ```sh
 dotnet format Backend.Api/Backend.Api.csproj --verify-no-changes --no-restore
 dotnet format tests/Backend.PersistenceChecks/Backend.PersistenceChecks.csproj --verify-no-changes --no-restore
+dotnet format tests/Backend.SecurityChecks/Backend.SecurityChecks.csproj --verify-no-changes --no-restore
+dotnet run --project tests/Backend.SecurityChecks/Backend.SecurityChecks.csproj --no-build --no-restore
 python3 -m unittest discover -s tests -v
 ```
 
 The Python tests start a separate local API process and check its liveness response,
 an unknown route, and the database test destination guards. They do not exercise
 authentication or deployment configuration.
+
+The security checks use synthetic passwords and a simulated screening service;
+they verify the Argon2id hasher, existing Identity hash verification, and safe
+screening failures. The native hashing dependency must support the host platform.
 
 To verify the initial migration and database constraints, provision an empty,
 disposable PostgreSQL database whose name starts with `backend_test_` and has a
@@ -77,6 +85,13 @@ The data protection setup can persist keys in PostgreSQL using a certificate wit
 a private key, a stable application name, and previous certificates when needed
 to read earlier keys. It is not yet registered at startup; runtime configuration,
 certificate delivery, and operational recovery remain to be implemented.
+
+Password screening and hashing components are available for future credential
+creation. Screening accepts 15 or more Unicode characters and at most 1,024 UTF-8
+bytes. They are not yet connected to account creation or sign-in. A caller
+must treat an unavailable screening service as a retry, use a bounded timeout,
+and avoid logging lookup requests or passwords. Apply the same policy to every
+path that creates or changes a local password.
 
 ## Organization
 
