@@ -54,7 +54,7 @@ readable without styling.
 | [Milestone 1: ASP.NET Core and Next.js starter](milestone-1-aspnet-nextjs-starter/README.md) |  | Repository maintainers | TBD | TBD | TBD | 2026-12-23 | TBD | TBD | <span style="color: #ca8a04;">In Progress</span> |
 |  | [Phase 1: Own the starter identity](milestone-1-aspnet-nextjs-starter/phase-1-starter-identity.md) | Repository maintainers | TBD | TBD | TBD | 2026-12-23 | 2026-12-23 | TBD | <span style="color: green;">Completed</span> |
 |  | [Phase 2: Record stack decisions](milestone-1-aspnet-nextjs-starter/phase-2-stack-decisions.md) | Repository maintainers | TBD | TBD | TBD | 2026-12-23 | 2026-12-25 | TBD | <span style="color: green;">Completed</span> |
-|  | [Phase 3: Build the backend baseline](milestone-1-aspnet-nextjs-starter/phase-3-backend.md) | Repository maintainers | TBD | TBD | TBD | TBD | TBD | TBD | <span style="color: #6b7280;">Planned</span> |
+|  | [Phase 3: Build the backend baseline](milestone-1-aspnet-nextjs-starter/phase-3-backend.md) | Repository maintainers | TBD | TBD | TBD | 2026-12-26 | TBD | TBD | <span style="color: #ca8a04;">In Progress</span> |
 |  | [Phase 4: Add identity and authorization](milestone-1-aspnet-nextjs-starter/phase-4-identity-authorization.md) | Repository maintainers | TBD | TBD | TBD | TBD | TBD | TBD | <span style="color: #6b7280;">Planned</span> |
 |  | [Phase 5: Build the frontend baseline](milestone-1-aspnet-nextjs-starter/phase-5-frontend.md) | Repository maintainers | TBD | TBD | TBD | TBD | TBD | TBD | <span style="color: #6b7280;">Planned</span> |
 |  | [Phase 6: Integrate checks and operations](milestone-1-aspnet-nextjs-starter/phase-6-integration.md) | Repository maintainers | TBD | TBD | TBD | TBD | TBD | TBD | <span style="color: #6b7280;">Planned</span> |

@@ -25,6 +25,11 @@ cover every public completion path.
   independently writable duplicate activation flag.
 - [ ] Require an enabled role assignment for account eligibility; deny suspended
   accounts and accounts without an enabled role, including existing sessions.
+- [ ] Configure Identity lookup and validation for email-first sign-in and an
+  optional username. Ensure role and permission checks exclude disabled role
+  assignments, including framework-provided paths; test both through the API.
+- [ ] Preserve case-sensitive username uniqueness and avoid ambiguous Identity
+  normalized-name lookups; test optional usernames and names differing only by case.
 - [ ] Implement the browser session boundary, request-forgery protection, expiration, and revocation.
 - [ ] Provide a same-origin browser session with server-side idle and overall
   limits of 15 minutes and eight hours, respectively, and account-wide revocation.
@@ -179,6 +184,9 @@ cover every public completion path.
 - [ ] Implement role checks and an account-level attribute-policy example at the API boundary.
 - [ ] Store stable permission keys, role grants, and direct account grants with
   uniqueness constraints; expose direct and inherited permissions distinctly.
+- [ ] Preserve case-sensitive role-name uniqueness and use role identifiers or
+  compatible lookups when Identity's normalized role-name lookup is ambiguous;
+  test roles whose names differ only by case.
 - [ ] Use a deny-by-default attribute policy and enforce it in the backend, including
   filtered list results; do not rely on frontend visibility for authorization.
 - [ ] Apply authorization to list, detail, creation, update, and deletion operations as applicable.

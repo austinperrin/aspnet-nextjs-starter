@@ -13,3 +13,17 @@ updates:
       - github-actions
     commit-message:
       prefix: ci(deps)
+  - package-ecosystem: nuget
+    directories:
+      - /services/backend/Backend.Api
+      - /services/backend/tests/Backend.PersistenceChecks
+    schedule:
+      interval: weekly
+      day: monday
+      time: '10:13'
+      timezone: Etc/UTC
+    open-pull-requests-limit: 5
+    labels:
+      - dependencies
+    commit-message:
+      prefix: build(deps)

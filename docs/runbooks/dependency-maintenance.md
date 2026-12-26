@@ -43,6 +43,7 @@ components.
 | Dependency | Review locations |
 | :--- | :--- |
 | GitHub Actions | References and version comments in `.github/workflows/`; changes proposed by the [Dependabot configuration](../../.github/dependabot.yml) |
+| Backend NuGet packages | Backend project references and both `packages.lock.json` files; verify locked restores and review the local `dotnet-tools.json` migration-tool pin |
 | Downloaded checking tools | Versions, URLs, hashes, and archive members in the [artifact manifest](../../scripts/ci/tools.json); wrapper version requirements in `scripts/ci/`; affected regression fixtures and versioned CI documentation |
 | Google prose rules | Package URL in [Vale configuration](../../.vale.ini), the artifact manifest, affected fixtures and vocabulary, and the corresponding CI documentation |
 

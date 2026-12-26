@@ -3,8 +3,8 @@
 [Repository Home](../../README.md) > Backend
 
 This service contains the ASP.NET Core API. It currently provides a liveness
-endpoint; database, identity, and runtime secret integration are tracked in the
-[roadmap](../../docs/roadmap/README.md).
+endpoint and an initial PostgreSQL identity schema. Account routes, database
+startup, and runtime secret delivery are tracked in the [roadmap](../../docs/roadmap/README.md).
 
 ## Setup and Run
 
@@ -15,6 +15,8 @@ build, and start the service:
 ```sh
 dotnet restore Backend.Api/Backend.Api.csproj --locked-mode
 dotnet build Backend.Api/Backend.Api.csproj --no-restore
+dotnet restore tests/Backend.PersistenceChecks/Backend.PersistenceChecks.csproj --locked-mode
+dotnet build tests/Backend.PersistenceChecks/Backend.PersistenceChecks.csproj --no-restore
 dotnet run --project Backend.Api/Backend.Api.csproj --no-build --no-restore
 ```
 
@@ -29,12 +31,38 @@ directory. The tests require Python 3.9 or newer:
 
 ```sh
 dotnet format Backend.Api/Backend.Api.csproj --verify-no-changes --no-restore
+dotnet format tests/Backend.PersistenceChecks/Backend.PersistenceChecks.csproj --verify-no-changes --no-restore
 python3 -m unittest discover -s tests -v
 ```
 
-The tests start a separate local API process and check its liveness response and
-an unknown route. They do not exercise database, authentication, or deployment
-configuration.
+The Python tests start a separate local API process and check its liveness response,
+an unknown route, and the database test destination guards. They do not exercise
+authentication or deployment configuration.
+
+To verify the initial migration and database constraints, provision an empty,
+disposable PostgreSQL database whose name starts with `backend_test_` and has a
+nonempty suffix. Set
+`BACKEND_TEST_CONNECTION` to its connection string using disposable test credentials,
+then run:
+
+```sh
+dotnet run --project tests/Backend.PersistenceChecks/Backend.PersistenceChecks.csproj --no-build --no-restore
+```
+
+The checks apply the migration and insert synthetic records. They refuse a
+database without the required prefix or with existing tables in its public
+schema. They do not create or delete the database; remove the disposable resource
+afterward. Never point the checks at an application database.
+
+Restore the pinned migration tool with `dotnet tool restore`. Generate migration
+SQL without connecting to a database using:
+
+```sh
+dotnet tool run dotnet-ef migrations script --project Backend.Api/Backend.Api.csproj --no-build
+```
+
+The design-time context uses placeholder connection details solely to build the
+model. The API does not yet load a database connection or apply migrations at startup.
 
 ## Organization
 

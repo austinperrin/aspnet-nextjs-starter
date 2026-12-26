@@ -108,9 +108,10 @@ installation alone is insufficient evidence that an update is safe to merge.
 
 ## Automated Updates and Auditing
 
-**Status: GitHub Actions update configuration implemented.**
+**Status: GitHub Actions and backend NuGet update configuration implemented.**
 [`.github/dependabot.yml`](../../.github/dependabot.yml) configures weekly version
-updates for GitHub Actions, a bounded open-PR count, and Conventional Commits
+updates for GitHub Actions and the backend NuGet project directories, a bounded
+open-PR count, and Conventional Commits
 prefixes. It assigns labels from the
 [triage conventions](issue-triage.md#label-conventions), but no project-specific
 reviewers, and does not enable auto-merge. Its schedule and other values are owned
@@ -123,8 +124,11 @@ the [repository settings checklist](../architecture/repository-settings.md).
 See the [official options reference](https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference)
 when extending its supported ecosystems.
 
-This configuration does not update the custom tool archive manifest, wrapper
-version requirements, or Vale package URL. Maintainers must review those upstream
+Do not assume the backend local .NET tool manifest or both project lockfiles are
+updated together; verify the resulting update and review the pinned migration
+tool manually until coverage is confirmed. This configuration also does not
+update the custom tool archive manifest, wrapper version requirements, or Vale
+package URL. Maintainers must review those upstream
 releases and update their related pins, configuration, and regression evidence
 together using the [verified installation reference](../architecture/external-checks.md#verified-tool-installation).
 It also does not establish automated vulnerability coverage for every dependency;

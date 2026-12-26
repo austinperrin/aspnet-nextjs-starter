@@ -24,7 +24,7 @@ implementation begins.
 - [ ] Return a safe service-unavailable response for non-health API requests when
   PostgreSQL or the required default role is unavailable. Keep liveness available;
   test missing-role and database-failure paths as well as recovery after setup.
-- [ ] Create the account model and first migration using the approved identity decision.
+- [x] Create the account model and first migration using the approved identity decision.
 - [ ] Use a UUID account identifier, an email login identifier with database-enforced
   case-insensitive uniqueness, an optional unique username, and no required
   product-specific profile fields.
@@ -102,8 +102,17 @@ implementation begins.
 See the [roadmap schedule](../README.md#schedule) for status and dates. Record
 reviewed changes, blockers, and verification evidence here as work proceeds.
 The initial API provides a liveness endpoint and a locked restore, build, and
-loopback test path. PostgreSQL, identity readiness, and secret delivery remain
-to be implemented and verified.
+loopback test path. An initial Identity model and migration include database
+constraints for email, usernames, roles, assignments, and account state. A
+disposable PostgreSQL check exercises the migration and those constraints.
+Account creation, identity readiness, and secret delivery remain to be
+implemented and verified.
+
+The initial model uses ASP.NET Core Identity and Entity Framework Core 10.0.16,
+the PostgreSQL provider 10.0.3, and the matching pinned migration tool. Resolved
+package metadata lists MIT and PostgreSQL licenses; the NuGet advisory check found
+no known vulnerable packages in the restored project tree at the time of review.
+Repeat dependency review and advisory checks when the package set changes.
 
 ### Completion Evidence
 
