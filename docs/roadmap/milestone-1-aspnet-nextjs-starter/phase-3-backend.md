@@ -139,6 +139,12 @@ bounded concurrency before public authentication is exposed. The selected
 Argon2id settings use 32 MiB and four passes; benchmark them under the expected
 authentication load before deployment.
 
+The first-administrator provisioning service checks the password, serializes
+concurrent attempts, and creates a pending, unverified superuser and enabled
+default-role assignment together. Disposable PostgreSQL checks cover missing
+roles, screening failure, concurrent attempts, and rollback. A private-input
+command, runtime configuration, and verification and sign-in remain open.
+
 The initial model uses ASP.NET Core Identity and Entity Framework Core 10.0.16,
 the PostgreSQL provider 10.0.3, Data Protection Entity Framework Core 10.0.16,
 and the matching pinned migration tool. Resolved

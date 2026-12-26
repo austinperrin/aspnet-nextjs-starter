@@ -61,7 +61,8 @@ The checks apply the migration, insert synthetic records, and exercise default a
 example role provisioning and claimable-account creation, including concurrent
 calls and rollback. They also check certificate-protected data protection keys,
 application isolation, and access to earlier keys after certificate replacement
-using separate service providers. They refuse a
+using separate service providers. First-administrator checks cover screening
+failure, missing roles, concurrent attempts, and assignment rollback. They refuse a
 database without the required prefix or with existing tables in its public
 schema. They do not create or delete the database; remove the disposable resource
 afterward. Never point the checks at an application database.
@@ -80,6 +81,12 @@ default and optional examples are exercised through the persistence checks.
 The account provisioner creates pending passwordless, claimable accounts with an
 enabled default role. It does not expose an API, send invitations, or implement
 password-based account creation.
+
+The first-administrator provisioner screens and hashes the password, serializes
+bootstrap attempts, and creates a superuser and enabled default-role assignment
+in one transaction. The account starts pending with an unverified email. A
+private-input setup command and the email-verification and sign-in paths are not
+yet available.
 
 The data protection setup can persist keys in PostgreSQL using a certificate with
 a private key, a stable application name, and previous certificates when needed

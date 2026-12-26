@@ -8,6 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
+using System.Net;
 
 var connectionString = Environment.GetEnvironmentVariable("BACKEND_TEST_CONNECTION");
 if (string.IsNullOrWhiteSpace(connectionString))
@@ -146,6 +147,30 @@ await using (var db = new IdentityContext(options))
   {
     // Account creation must fail before saving any account.
   }
+}
+
+using var screeningClient = new HttpClient(new SyntheticScreeningHandler(HttpStatusCode.OK));
+using var unavailableClient = new HttpClient(new SyntheticScreeningHandler(HttpStatusCode.ServiceUnavailable));
+const string administratorPassword = "synthetic administrator passphrase";
+var compromisedSuffix = Convert.ToHexString(SHA1.HashData(
+  System.Text.Encoding.UTF8.GetBytes(administratorPassword)))[5..];
+using var compromisedClient = new HttpClient(new SyntheticScreeningHandler(HttpStatusCode.OK, compromisedSuffix));
+await using (var db = new IdentityContext(options))
+{
+  var provisioner = new AdministratorProvisioner(db, new PasswordScreening(screeningClient));
+  if ((await provisioner.CreateFirstAsync("admin@example.test", "short")).Status !=
+      AdministratorProvisioningStatus.InvalidPassword ||
+      (await provisioner.CreateFirstAsync("admin@example.test", administratorPassword)).Status !=
+      AdministratorProvisioningStatus.DefaultRoleUnavailable)
+    throw new InvalidOperationException("Administrator provisioning accepted invalid prerequisites.");
+  var unavailable = new AdministratorProvisioner(db, new PasswordScreening(unavailableClient));
+  if ((await unavailable.CreateFirstAsync("admin@example.test", administratorPassword)).Status !=
+      AdministratorProvisioningStatus.PasswordScreeningUnavailable)
+    throw new InvalidOperationException("Administrator provisioning ignored a screening outage.");
+  var compromised = new AdministratorProvisioner(db, new PasswordScreening(compromisedClient));
+  if ((await compromised.CreateFirstAsync("admin@example.test", administratorPassword)).Status !=
+      AdministratorProvisioningStatus.InvalidPassword)
+    throw new InvalidOperationException("Administrator provisioning accepted a compromised password.");
 }
 
 await using (var db = new IdentityContext(options))
@@ -319,6 +344,18 @@ try
   {
     // The database transaction must roll back the account insert.
   }
+  await using var adminDb = new IdentityContext(options);
+  try
+  {
+    await new AdministratorProvisioner(adminDb, new PasswordScreening(screeningClient))
+      .CreateFirstAsync("admin-rollback@example.test", administratorPassword);
+    throw new InvalidOperationException("The synthetic administrator assignment failure did not occur.");
+  }
+  catch (DbUpdateException exception) when (exception.InnerException is PostgresException postgres &&
+                                             postgres.SqlState == "23514")
+  {
+    // The administrator insert must roll back with its assignment.
+  }
 }
 finally
 {
@@ -331,10 +368,33 @@ finally
 
 await using (var db = new IdentityContext(options))
 {
-  if (await db.Users.AnyAsync(item => item.Email == "rollback@example.test"))
+  if (await db.Users.AnyAsync(item => item.Email == "rollback@example.test" ||
+      item.Email == "admin-rollback@example.test"))
   {
     throw new InvalidOperationException("Account creation was not rolled back after assignment failure.");
   }
+}
+
+var adminAttempts = await Task.WhenAll(Enumerable.Range(0, 3).Select(async index =>
+{
+  await using var db = new IdentityContext(options);
+  return await new AdministratorProvisioner(db, new PasswordScreening(screeningClient))
+    .CreateFirstAsync($"admin-{index}@example.test", administratorPassword);
+}));
+if (adminAttempts.Count(item => item.Status == AdministratorProvisioningStatus.Created) != 1 ||
+    adminAttempts.Count(item => item.Status == AdministratorProvisioningStatus.SuperuserAlreadyExists) != 2)
+  throw new InvalidOperationException("Concurrent bootstrap must create exactly one superuser.");
+
+await using (var db = new IdentityContext(options))
+{
+  var admin = await db.Users.SingleAsync(item => item.IsSuperuser);
+  if (admin.Id != adminAttempts.Single(item => item.Status == AdministratorProvisioningStatus.Created).AccountId ||
+      admin.State != Account.PendingVerification || admin.EmailVerifiedAt is not null || admin.Claimable ||
+      admin.PasswordHash is null ||
+      PasswordHashing.Create().VerifyHashedPassword(admin, admin.PasswordHash, administratorPassword) ==
+        PasswordVerificationResult.Failed ||
+      await db.UserRoles.CountAsync(item => item.UserId == admin.Id && item.RoleId == defaultRole.Id && item.Enabled) != 1)
+    throw new InvalidOperationException("The first administrator did not preserve the required account invariants.");
 }
 
 var confirmation = new Account();
@@ -471,4 +531,16 @@ static X509Certificate2 CreateTestCertificate(string name)
   var request = new CertificateRequest($"CN={name}", key, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
   using var generated = request.CreateSelfSigned(DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddDays(1));
   return X509CertificateLoader.LoadPkcs12(generated.Export(X509ContentType.Pkcs12), null);
+}
+
+sealed class SyntheticScreeningHandler(HttpStatusCode status, string? compromisedSuffix = null) : HttpMessageHandler
+{
+  protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+  {
+    var line = compromisedSuffix is null ? new string('0', 35) + ":0\r\n" : compromisedSuffix + ":1\r\n";
+    return Task.FromResult(new HttpResponseMessage(status)
+    {
+      Content = new StringContent(string.Concat(Enumerable.Repeat(line, 800))),
+    });
+  }
 }
