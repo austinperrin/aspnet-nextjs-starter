@@ -75,7 +75,10 @@ The checks apply the migration, insert synthetic records, and exercise default a
 example role provisioning and claimable-account creation, including concurrent
 calls and rollback. They also check certificate-protected data protection keys,
 application isolation, and access to earlier keys after certificate replacement
-using separate service providers. First-administrator checks cover screening
+across separate processes. The checks restore encrypted key records in the
+disposable database and verify that new processes can read protected synthetic
+payloads. This does not test a full database backup or user-session recovery.
+First-administrator checks cover screening
 failure, missing roles, concurrent attempts, and assignment rollback. They refuse a
 database without the required prefix or with existing tables in its public
 schema. They do not create or delete the database; remove the disposable resource

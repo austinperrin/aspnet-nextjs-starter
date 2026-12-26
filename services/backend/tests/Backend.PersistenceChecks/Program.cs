@@ -25,6 +25,13 @@ if (connection.Database is null || !connection.Database.StartsWith(databasePrefi
   throw new InvalidOperationException("The disposable database name must start with backend_test_ and have a suffix.");
 }
 
+if (args.Length == 2 && args[0] == "--key-ring-child")
+{
+  Environment.ExitCode = KeyRingProcessChecks.RunChild(args[1], connectionString);
+  return;
+}
+if (args.Length != 0) throw new InvalidOperationException("Unexpected persistence-check arguments.");
+
 await using (var probe = new NpgsqlConnection(connectionString))
 {
   await probe.OpenAsync();
@@ -74,8 +81,9 @@ using (var provider = BuildProtectionProvider("test-project", replacementCertifi
     throw new InvalidOperationException("The replacement certificate could not use an earlier key.");
   }
   provider.GetRequiredService<IKeyManager>().CreateNewKey(
-    DateTimeOffset.UtcNow.AddMinutes(-1), DateTimeOffset.UtcNow.AddDays(30));
+    DateTimeOffset.UtcNow.AddSeconds(1), DateTimeOffset.UtcNow.AddDays(30));
 }
+await Task.Delay(TimeSpan.FromSeconds(2));
 
 using (var provider = BuildProtectionProvider("different-project", replacementCertificate, originalCertificate))
 {
@@ -113,6 +121,8 @@ await using (var db = new IdentityContext(options))
     throw new InvalidOperationException("The persisted key ring must contain protected key records.");
   }
 }
+
+await KeyRingProcessChecks.VerifyAsync(options, connectionString, originalCertificate, replacementCertificate, protectedValue);
 
 await using (var db = new IdentityContext(options))
 {

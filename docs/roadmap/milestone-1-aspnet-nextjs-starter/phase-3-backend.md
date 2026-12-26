@@ -119,10 +119,12 @@ after an assignment failure. Authorization, invitation delivery, password-based
 creation, and administrator bootstrap remain to be implemented.
 
 A reusable data protection configuration stores certificate-protected keys in
-PostgreSQL. Disposable database checks cover separate service providers,
-application isolation, and access to earlier keys with a previous certificate.
-The API registers the configuration at startup. Manager certificate delivery,
-recovery, and multi-process behavior remain to be implemented and verified.
+PostgreSQL. Disposable database checks cover separate processes, application
+isolation, and access to old and new protected payloads during certificate
+replacement. The checks restore encrypted key records and verify them from fresh
+processes. The API registers the configuration at startup. Manager certificate
+delivery, full database backup and recovery, and user-session continuity remain
+to be verified.
 
 Password screening and Argon2id hashing components prepare the bootstrap path.
 Synthetic checks cover screened and rejected choices, service failure, existing

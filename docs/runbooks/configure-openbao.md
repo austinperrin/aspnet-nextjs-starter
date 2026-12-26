@@ -113,7 +113,9 @@ is not yet implemented.
 Retain previous protection certificates in the manager record until every stored
 key that needs them is no longer required. Test key-ring and certificate backup,
 recovery, and session continuity before relying on a rotation; these operational
-paths are not yet fully verified. On suspected exposure, follow the
+paths are not yet fully verified. The disposable database checks cover encrypted
+key-record restoration and certificate replacement across processes, not a full
+database restore or user-session recovery. On suspected exposure, follow the
 [credential exposure procedure](secret-rotation.md), revoke affected access,
 and provision replacements through the manager. Coordinate manager recovery,
 renewal, and removal of a developer's access with the operator.
