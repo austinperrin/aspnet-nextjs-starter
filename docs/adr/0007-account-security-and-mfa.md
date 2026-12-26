@@ -129,7 +129,10 @@ level for accounts or a deployment.
 - Enforce server-side session limits of 15 minutes idle and eight hours overall.
   Require a fresh single-use confirmation for each personal security action and
   a configurable one-hour session-scoped window for administrator grant changes.
-  Recheck account and grant eligibility and revoke sessions when policy requires.
+  Start the window after completed sign-in, including required MFA; allow renewal
+  through confirmation without extending the underlying session. Recheck current
+  account state and permissions for every change, and revoke sessions when policy
+  requires. Routine account management uses the session and current permissions.
 - Enforce the persistent authenticator failure ceiling and the recovery-code
   lifecycle described above. Record redacted security events without credentials,
   recovery codes, tokens, factor secrets, or unrelated personal data.

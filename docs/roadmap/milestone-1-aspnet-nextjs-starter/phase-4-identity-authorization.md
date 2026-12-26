@@ -57,8 +57,9 @@ below are baseline targets to review and approve in those ADRs.
   one-hour single-use setup link. Complete setup as a verified account with the
   default role and leave the user signed out.
 - [ ] Return generic registration responses, notify existing accounts without
-  overwriting them, protect setup tokens at rest, and reject expired, reused, or
-  concurrent duplicate completions. A link visit alone must not complete setup.
+  overwriting them, store only setup-token hashes, and reject expired, reused, or
+  concurrent duplicate completions. A link visit alone must not complete setup;
+  remove expired registration requests on later new-address requests.
 - [ ] Keep local accounts created before verification pending until their address
   is verified; public registration cannot select roles, permissions, privileged
   status, or protected state fields.
@@ -67,6 +68,12 @@ below are baseline targets to review and approve in those ADRs.
 - [ ] For claimable passwordless accounts, use a time-limited claim that verifies
   the address, sets the first password, clears the claim state, and leaves the user
   signed out. Deny ordinary recovery and credential attachment for other passwordless accounts.
+- [ ] Send an expiring setup link for administrator-created claimable accounts.
+  Require a verified address and usable password for ordinary recovery; use a
+  generic response and send no reset message for an unknown address.
+- [ ] Require fresh email verification and a replacement password for a legacy
+  pending account with a password. Require administrator assistance when that
+  account is elevated or has enrolled a factor.
 - [ ] Implement profile edits, email changes, password changes, and recent-reauthentication checks.
 - [ ] Require fresh, single-use confirmation for each personal email, password,
   factor, recovery-code, and voluntary deactivation action. Enforce single use
@@ -146,7 +153,8 @@ below are baseline targets to review and approve in those ADRs.
 
 - [ ] Test successful and denied registration, verification, sign-in, recovery, and account changes.
 - [ ] Test cross-browser email-first setup, generic responses, expired and reused
-  links, concurrent completion, existing accounts, and scanner link visits.
+  links, concurrent completion, existing accounts, scanner link visits, expired
+  request cleanup, claimable accounts, and the legacy-account recovery boundary.
 - [ ] Test grant-window expiry, renewal, session separation, and single-use
   personal confirmations under concurrent requests.
 - [ ] Test account enumeration defenses, request-forgery checks, rate limits, and revocation.

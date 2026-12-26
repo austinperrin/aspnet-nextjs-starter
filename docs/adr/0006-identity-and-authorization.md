@@ -64,9 +64,11 @@ Recovery and self-service reactivation must not remove an administrator suspensi
 
 The roadmap identifies email-first setup as the review target: a one-hour,
 single-use link, no account or password until completion, verified account and
-default role on completion, and a signed-out result. Review legacy and explicitly
-claimable accounts separately; normal registration must not overwrite an existing
-account. Account deletion and retention remain adopter choices.
+default role on completion, and a signed-out result. Store only a hash of the
+setup token, serialize completion, and remove expired registration requests on
+later new-address requests. A link visit alone must not complete setup. Review
+legacy and explicitly claimable accounts separately; normal registration must
+not overwrite an existing account. Account deletion and retention remain adopter choices.
 
 ### Authorization and Management
 
@@ -133,6 +135,9 @@ The lifecycle needs the following transitions and denial behavior:
 | Starting state or request | Proposed behavior |
 | :--- | :--- |
 | Public registration | An email-first request creates no account or password until the recipient completes a valid setup link; completion creates a verified account with the default role and leaves the recipient signed out. |
+| Existing or unknown address | Return generic public registration and recovery responses. Notify existing accounts on registration; do not send a reset message for an unknown address. |
+| Claimable account | An administrator-created claimable account receives an expiring setup link; ordinary password recovery requires a verified address and a usable password. |
+| Legacy pending account with a password | Require fresh email verification and a replacement password; elevated or factor-enrolled accounts require administrator assistance. |
 | Pending verification | An eligible local account becomes active only after address verification, except for an explicitly approved development-only bootstrap override that does not mark the address verified. |
 | Active account | The owner may voluntarily deactivate through a confirmed action; an authorized administrator may suspend it. |
 | Self-deactivated account | Verified self-service reactivation may restore an eligible account. |
