@@ -126,6 +126,11 @@ decision must define its implementation and interaction with session expiry.
   can manage ordinary accounts only. Apply the same target boundary to lists,
   details, and mutations, and recheck a target before changing it. Preserve the
   last eligible administrator and attribute grant changes to their actor.
+- Represent permissions with stable application-owned keys, role-to-permission
+  grants, and direct account-to-permission grants. Enforce grant uniqueness in
+  storage, distinguish direct from inherited permissions, and keep the attribute
+  rule in backend policy code. The first migration and later grant migrations
+  define the physical schema; product-specific permission keys remain adopter choices.
 - Provide application-owned account management through protected API operations
   and the frontend. Public registration and self-service inputs cannot set
   privileged status, grants, verification markers, or protected state.
@@ -143,10 +148,10 @@ The lifecycle needs the following transitions and denial behavior:
 | Self-deactivated account | Verified self-service reactivation may restore an eligible account. |
 | Suspended account | Only an authorized administrator may restore it; unverified local accounts return to pending and eligible verified accounts return to active. Password recovery and self-service reactivation do not clear suspension. |
 
-Before acceptance, resolve the framework integration, exact database constraints,
-and permission representation. Explain declined alternatives and approve any
-changes to the roadmap targets. This proposal does not select a package or
-authorize implementation.
+Before acceptance, review the account contract, permission representation,
+management boundaries, and declined alternatives; approve any changes to the
+roadmap targets. Implement and verify framework integration and physical database
+constraints in Phases 3 and 4. This proposal does not authorize implementation.
 
 ## 5. Consequences and Trade-offs
 

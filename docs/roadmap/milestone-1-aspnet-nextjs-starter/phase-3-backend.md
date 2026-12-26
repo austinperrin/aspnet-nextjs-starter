@@ -32,8 +32,8 @@ implementation begins.
   approved development setup; do not reuse another application's credentials or data.
 - [ ] Add a first-administrator bootstrap command that does not embed a credential.
 - [ ] Add required baseline role provisioning and separate optional example-role provisioning.
-- [ ] Require exactly one default role and provide four optional permission-free
-  example roles; do not assign product permissions through those examples.
+- [ ] Require exactly one default role and provide four permission-free example
+  roles; do not assign product permissions through those examples.
 - [ ] Enforce at most one default role and one assignment per account and role
   at the database boundary. Provision a default before account creation and
   create each local account and its enabled default assignment atomically.

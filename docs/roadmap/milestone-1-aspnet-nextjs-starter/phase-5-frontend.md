@@ -16,6 +16,8 @@ authentication-implementation decisions govern the dependent frontend flows.
 
 - [ ] Create the Next.js React TypeScript app using the approved frontend and API boundaries.
 - [ ] Add application navigation, accessible layout, loading states, errors, and session handling.
+- [ ] Use the App Router for public and account pages; prevent shared caching of
+  account-specific responses and verify server-side data access and session handling.
 - [ ] Add typed API access and request-forgery handling consistent with the approved design.
 - [ ] Add locked-install, lint, type, unit or component test, and production-build commands.
 - [ ] Review frontend lint rule coverage, including Next.js, TypeScript, React
@@ -76,6 +78,8 @@ authentication-implementation decisions govern the dependent frontend flows.
 - [ ] Verify grant authorization expires and can be renewed without authorizing
   a separate session; verify personal confirmation cannot be reused.
 - [ ] Verify denied, expired, and error paths as well as successful journeys.
+- [ ] Verify personal and administrator actions remain unchanged after cancelled
+  or denied confirmations, and that factor changes notify the account owner.
 - [ ] Run journeys as flows are delivered; record their local and hosted commands and results.
 
 ## Review Checklist

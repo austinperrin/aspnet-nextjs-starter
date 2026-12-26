@@ -13,6 +13,10 @@ below are baseline targets to review and approve in those ADRs.
 
 ## Development Checklist
 
+Build and test the account and factor paths before exposing them. Publish the
+curated routes only after eligibility, MFA, recovery, limits, and bypass checks
+cover every public completion path.
+
 ### Access foundations
 
 - [ ] Implement account states, active role assignments, and the approved role and permission model.
@@ -41,7 +45,8 @@ below are baseline targets to review and approve in those ADRs.
   concurrent requests, shared-state failure, and limit expiry.
 - [ ] Verify shared-limit updates are atomic, expired state is cleaned up, and
   the selected store handles expected load. Test unavailable and lost-state
-  behavior without silently reverting to per-process limits.
+  behavior without silently reverting to per-process limits. Define and test how
+  known state loss is detected and when affected account actions can resume.
 - [ ] Enforce persistent authenticator failure limits and test concurrent attempts.
 - [ ] Limit consecutive failures for each account authenticator to at most 100
   across time windows; disable the affected authenticator until independently
@@ -102,7 +107,8 @@ below are baseline targets to review and approve in those ADRs.
 - [ ] Add authenticator enrollment, challenge, reauthentication, and factor removal safeguards.
 - [ ] Support TOTP enrollment, sign-in challenges, and reauthentication. Protect
   authenticator secrets with versioned keys delivered through the approved secret
-  boundary; verify rotation and failure on missing or invalid key material.
+  boundary; verify rotation, tampering detection, and failure on missing or invalid
+  key material.
 - [ ] Use distinct factor-encryption keys and session-protection key material;
   test factor access and key rotation without exposing keys or authenticator secrets.
 - [ ] Add passkey enrollment, authentication, reauthentication, and factor management.
@@ -132,6 +138,8 @@ below are baseline targets to review and approve in those ADRs.
 ### Authorization and administration
 
 - [ ] Implement role checks and an account-level attribute-policy example at the API boundary.
+- [ ] Store stable permission keys, role grants, and direct account grants with
+  uniqueness constraints; expose direct and inherited permissions distinctly.
 - [ ] Use a deny-by-default attribute policy and enforce it in the backend, including
   filtered list results; do not rely on frontend visibility for authorization.
 - [ ] Apply authorization to list, detail, creation, update, and deletion operations as applicable.
@@ -158,6 +166,10 @@ below are baseline targets to review and approve in those ADRs.
 - [ ] Test grant-window expiry, renewal, session separation, and single-use
   personal confirmations under concurrent requests.
 - [ ] Test account enumeration defenses, request-forgery checks, rate limits, and revocation.
+- [ ] Test case-insensitive sign-in and recovery, including case-only duplicate
+  registration attempts, without revealing whether an account exists.
+- [ ] Test session continuity across application restarts with the approved
+  persistent key and session stores, as well as revocation and expiry after restart.
 - [ ] Test MFA enrollment, authentication, recovery, factor removal, and concurrent failures.
 - [ ] Test restricted enrollment, optional password-only access, passkey user
   verification, recovery-code single use, factor rotation, and recovery after lockout.

@@ -121,15 +121,15 @@ establish the actual trust boundary.
 Before approving an implementation, assign ownership and verification for each
 of the following. A package capability is not automatically an approved route.
 
-| Flow | Review target |
+| Flow | Proposed owner and review target |
 | :--- | :--- |
-| Registration and verification | Email-first setup, generic responses, expiring single-use links, no existing-account overwrite, and safe concurrent completion. |
-| Sign-in and sign-out | One approved password path, account and role eligibility, MFA gating, session limits, and revocation. |
-| Password reset and account claim | Generic responses; reset only for eligible local credentials; separate time-limited claim for explicitly claimable accounts. |
-| Personal confirmation and grants | Single-use personal confirmation and a bounded session-scoped grant window with current authorization checks. |
-| Factor enrollment and removal | Restricted enrollment where required, recent confirmation, last-factor safeguards, and affected-session revocation. |
-| Recovery codes and total factor loss | Hash-only single-use codes, failure limits, replacement and notification, and independently verified recovery. |
-| Mail and public responses | Local test capture, configurable delivery boundary, generic account responses, and isolated test resources. |
+| Registration and verification | Application-owned email-first setup with generic responses, expiring single-use links, no existing-account overwrite, and safe concurrent completion. |
+| Sign-in and sign-out | Curated application routes using reviewed Identity capabilities; enforce account and role eligibility, MFA gating, session limits, and revocation. |
+| Password reset and account claim | Curated application routes with generic responses; reset only for eligible local credentials and use a separate time-limited claim for explicitly claimable accounts. |
+| Personal confirmation and grants | Application-owned single-use personal confirmation and a bounded session-scoped grant window with current authorization checks. |
+| Factor enrollment and removal | Curated application routes with restricted enrollment where required, recent confirmation, last-factor safeguards, and affected-session revocation. |
+| Recovery codes and total factor loss | Application-owned hash-only single-use codes, failure limits, replacement and notification, and independently verified recovery. |
+| Mail and public responses | Application delivery boundary with local test capture, generic account responses, and isolated test resources. |
 
 ## 4. Decision Outcome
 
@@ -152,6 +152,10 @@ of the following. A package capability is not automatically an approved route.
   back to per-process limits. Reconsider a separate shared store if the database
   cannot meet the requirements. Maintain the separate persistent per-authenticator
   failure ceiling independently of these time-window limits.
+- When shared limit state is unavailable or known to be lost, deny the affected
+  account actions with a retry response until the limits can be enforced safely.
+  Keep liveness independent of that state. During implementation, define how state
+  loss is detected and when enforcement can resume; test both conditions.
 - Evaluate a server-side authentication ticket store with same-origin cookies,
   explicit request-forgery protection, idle and overall limits, and revocation.
   Configure trusted proxy peers explicitly and verify client-address handling.

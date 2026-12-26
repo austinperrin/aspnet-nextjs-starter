@@ -142,11 +142,13 @@ before accepting the dependency set.
   describes rewrites and route handlers; the API remains responsible for
   authorization, and session, request-forgery, cookie, and proxy controls require
   separate review and integration tests.
+- Use the Next.js App Router for the frontend. Allow server rendering for public
+  pages and client-side interaction for account workflows. Treat account-specific
+  responses as private and prevent shared caching; verify the chosen server-side
+  data access and session handling against the actual deployment boundary.
 - Use NuGet package references with lock files for the backend and npm with a
   committed lockfile for the frontend. Verify locked installs, update coverage,
-  and the selected patches and licenses when introducing the dependencies. Review
-  Next.js App Router rendering and server-side data handling, including avoiding
-  shared caching of account-specific responses, before choosing frontend boundaries.
+  and the selected patches and licenses when introducing the dependencies.
 - Leave production routing, hosting, product data, external identity, and secret
   delivery to their respective project decisions.
 

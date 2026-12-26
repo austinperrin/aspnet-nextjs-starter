@@ -48,7 +48,7 @@ identity, adoption path, and milestone requirements. Follow the
 - [ ] Review [ADR-0002](../../adr/0002-secret-management.md); record and approve secret-delivery
   requirements and the selected approach before implementing one.
 - [ ] Decide test mail delivery, production mail integration boundary, and local test isolation.
-- [ ] Record choices left to adopters, including product roles, tenancy, external identity,
+- [x] Record choices left to adopters, including product roles, tenancy, external identity,
   hosting, production infrastructure, and release versioning.
 - [ ] Record decisions and consequences in ADRs, update their index, and obtain approval.
 - [ ] Review the account and security baseline targets with the decision owner;
