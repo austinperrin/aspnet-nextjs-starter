@@ -105,13 +105,12 @@ The initial API provides a liveness endpoint and a locked restore, build, and
 loopback test path. An initial Identity model and migration include database
 constraints for email, usernames, roles, assignments, and account state. A
 disposable PostgreSQL check exercises the migration and those constraints.
-Account creation, identity readiness, and secret delivery remain to be
-implemented and verified.
+Account creation and secret delivery remain to be completed and verified.
 
 The role-provisioning service creates a default separately from the optional
 examples. PostgreSQL checks cover concurrent calls, repeated setup, preservation
 of existing defaults and role settings, and refusal to save unrelated pending
-changes. A setup command and runtime database integration are still needed.
+changes. Setup commands provide the default and optional example roles.
 
 The account-provisioning service creates pending, passwordless claimable accounts
 and their enabled default-role assignments in one transaction. PostgreSQL checks
@@ -122,8 +121,8 @@ creation, and administrator bootstrap remain to be implemented.
 A reusable data protection configuration stores certificate-protected keys in
 PostgreSQL. Disposable database checks cover separate service providers,
 application isolation, and access to earlier keys with a previous certificate.
-Startup integration, certificate delivery, recovery, and multi-process behavior
-remain to be implemented and verified.
+The API registers the configuration at startup. Manager certificate delivery,
+recovery, and multi-process behavior remain to be implemented and verified.
 
 Password screening and Argon2id hashing components prepare the bootstrap path.
 Synthetic checks cover screened and rejected choices, service failure, existing
@@ -145,8 +144,9 @@ default-role assignment together. Disposable PostgreSQL checks cover missing
 roles, screening failure, concurrent attempts, and rollback. A private-input
 setup command now runs migrations, role provisioning, and administrator creation
 using a private runtime file. File ownership and directory protection, agent
-delivery and cleanup, runtime application configuration, and verification and
-sign-in remain open.
+delivery and cleanup, and verification and sign-in remain open. The API loads
+its database and certificate configuration from the same private file and keeps
+liveness available when non-health API requests fail readiness.
 
 The initial model uses ASP.NET Core Identity and Entity Framework Core 10.0.16,
 the PostgreSQL provider 10.0.3, Data Protection Entity Framework Core 10.0.16,

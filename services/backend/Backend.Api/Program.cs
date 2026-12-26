@@ -27,10 +27,27 @@ if (args.Length > 0 && args[0] == "setup")
   }
 }
 
-var builder = WebApplication.CreateBuilder(args);
-var app = builder.Build();
+RuntimeConfiguration runtime;
+try
+{
+  runtime = RuntimeConfiguration.Load(Environment.GetEnvironmentVariable("BACKEND_RUNTIME_FILE"));
+}
+catch (Exception)
+{
+  Console.Error.WriteLine("Startup failed. Check private runtime configuration and protection material.");
+  return 1;
+}
 
-app.MapLiveness();
+using (runtime)
+{
+  var builder = WebApplication.CreateBuilder(args);
+  builder.Services.AddDbContext<IdentityContext>(options => options.UseNpgsql(runtime.DatabaseConnection));
+  builder.Services.AddBackendDataProtection(runtime.ApplicationName, runtime.CurrentCertificate, runtime.PreviousCertificates);
+  var app = builder.Build();
 
-app.Run();
+  app.UseRouting();
+  app.UseIdentityReadiness();
+  app.MapLiveness();
+  app.Run();
+}
 return 0;

@@ -1,5 +1,7 @@
 using System.Net;
 using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
+using System.Text.Json;
 using System.Text;
 using Backend.Api.Identity;
 using Backend.Api.Configuration;
@@ -68,6 +70,24 @@ if (!OperatingSystem.IsWindows())
     Reject(() => SetupConnection.Load(link));
     File.WriteAllText(path, "{\"databaseConnection\":\"a\",\"databaseConnection\":\"b\"}");
     Reject(() => SetupConnection.Load(path));
+    using var rsa = RSA.Create(2048);
+    var request = new CertificateRequest("CN=synthetic", rsa, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+    using var certificate = request.CreateSelfSigned(DateTimeOffset.UtcNow.AddMinutes(-1), DateTimeOffset.UtcNow.AddDays(1));
+    var encoded = Convert.ToBase64String(certificate.Export(X509ContentType.Pkcs12));
+    File.WriteAllText(path, JsonSerializer.Serialize(new
+    {
+      databaseConnection = "Host=127.0.0.1;Database=backend_test_example;Username=disposable",
+      protectionApplication = "synthetic",
+      protectionCertificatePfx = encoded,
+      protectionCertificatePassword = "",
+      previousCertificates = new[] { new { protectionCertificatePfx = encoded, protectionCertificatePassword = "" } },
+    }));
+    using var runtime = RuntimeConfiguration.Load(path);
+    if (!runtime.CurrentCertificate.HasPrivateKey || runtime.ApplicationName != "synthetic" ||
+        runtime.PreviousCertificates.Length != 1 || !runtime.PreviousCertificates[0].HasPrivateKey)
+      throw new InvalidOperationException("Runtime certificate configuration was not loaded.");
+    File.WriteAllText(path, "{\"databaseConnection\":\"Host=127.0.0.1;Database=example;Username=disposable\"}");
+    Reject(() => RuntimeConfiguration.Load(path));
   }
   finally
   {
